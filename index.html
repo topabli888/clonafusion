@@ -26,7 +26,7 @@
 <meta name="theme-color" content="#0d0a15">
 <link rel="icon" href="img/caras/heroe.webp">
 <link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <a class="saltar" href="#principal" data-es="Ir al contenido" data-en="Skip to content">Ir al contenido</a>
@@ -159,6 +159,18 @@
 	</div>
 </section>
 
+<section class="bloque bloque-cortos" id="clones">
+	<div class="envoltura">
+		<header class="cabecera">
+			<p class="antetitulo" data-es="En vídeo" data-en="On video">En vídeo</p>
+			<h2 data-es="Conoce a los clones" data-en="Meet the clones">Conoce a los clones</h2>
+			<p class="sub" data-es="Cada profesión en 27 segundos: sus piezas, sus cartas y su golpe final. Toca uno para verlo con sonido."
+				data-en="Each profession in 27 seconds: its pieces, its cards and its finishing blow. Tap one to watch it with sound.">Cada profesión en 27 segundos: sus piezas, sus cartas y su golpe final. Toca uno para verlo con sonido.</p>
+		</header>
+	</div>
+	<div class="cortos" id="cortos" aria-label="Vídeos de los clones"></div>
+</section>
+
 <section class="bloque bloque-claro" id="mundos">
 	<div class="envoltura">
 		<header class="cabecera">
@@ -199,6 +211,7 @@
 				data-en="Clonafusión is being built with its testers: what you tell us changes card balance and what we build next.">Clonafusión se está haciendo con sus testers: lo que nos contáis cambia el equilibrio de las cartas y lo siguiente que construimos.</p>
 		</header>
 		<ol class="ruta" id="lista-ruta"></ol>
+		<div class="opiniones" id="opiniones" hidden></div>
 	</div>
 </section>
 
@@ -213,6 +226,10 @@
 				<li data-es="Sin NFT ni criptomonedas" data-en="No NFTs, no crypto">Sin NFT ni criptomonedas</li>
 				<li data-es="Tu opinión llega directa al equipo" data-en="Your feedback goes straight to the team">Tu opinión llega directa al equipo</li>
 			</ul>
+			<a class="comunidad" id="comunidad" data-enlace="discord" href="https://discord.gg/GAE96e7tmc" target="_blank" rel="noopener" hidden>
+				<span class="comunidad-caras" aria-hidden="true"><img src="img/caras/bombero_chico.webp?v=2" alt=""><img src="img/caras/medico_chica.webp?v=2" alt=""><img src="img/caras/mago_chico.webp?v=2" alt=""></span>
+				<span><b id="comunidad-miembros"></b> <span data-es="jugadores ya en el Discord" data-en="players already on Discord">jugadores ya en el Discord</span><small id="comunidad-conectados"></small></span>
+			</a>
 		</div>
 		<div class="tarjeta-form">
 			<form id="form" novalidate>
@@ -220,27 +237,9 @@
 				<input id="f-correo" name="correo" type="email" autocomplete="email" required placeholder="tu@gmail.com">
 				<p class="error" id="e-correo" hidden data-es="Escribe un correo válido." data-en="Enter a valid email.">Escribe un correo válido.</p>
 
-				<label for="f-movil" data-es="Tu móvil Android" data-en="Your Android phone">Tu móvil Android</label>
-				<input id="f-movil" name="movil" type="text" autocomplete="off" required placeholder="Samsung A54, Xiaomi Redmi Note 12…">
-				<p class="error" id="e-movil" hidden data-es="Dinos qué móvil tienes." data-en="Tell us which phone you have.">Dinos qué móvil tienes.</p>
-
-				<fieldset>
-					<legend data-es="¿Juegas a juegos de cartas?" data-en="Do you play card games?">¿Juegas a juegos de cartas?</legend>
-					<div class="opciones">
-						<label><input type="radio" name="experiencia" value="Nunca" checked><span data-es="Nunca" data-en="Never">Nunca</span></label>
-						<label><input type="radio" name="experiencia" value="A veces"><span data-es="A veces" data-en="Sometimes">A veces</span></label>
-						<label><input type="radio" name="experiencia" value="Mucho"><span data-es="Mucho" data-en="A lot">Mucho</span></label>
-					</div>
-				</fieldset>
-
-				<label for="f-pais" data-es="País" data-en="Country">País</label>
-				<input id="f-pais" name="pais" type="text" autocomplete="country-name" placeholder="España, Venezuela, México…">
-
-				<label class="casilla"><input type="checkbox" name="novedades" id="f-novedades" checked><span data-es="Quiero recibir novedades del juego (puedo darme de baja cuando quiera)." data-en="I want to receive game news (I can unsubscribe anytime).">Quiero recibir novedades del juego (puedo darme de baja cuando quiera).</span></label>
-
 				<button class="boton oro enviar" type="submit" id="enviar"><span data-es="Solicitar acceso" data-en="Request access">Solicitar acceso</span></button>
 				<p class="aviso-form" id="aviso-form" hidden></p>
-				<p class="letra-pequena"><span data-es="Usamos tu correo solo para el playtest y las novedades del juego." data-en="We only use your email for the playtest and game news.">Usamos tu correo solo para el playtest y las novedades del juego.</span> <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a></p>
+				<p class="letra-pequena"><span data-es="Usamos tu correo solo para invitarte al playtest." data-en="We only use your email to invite you to the playtest.">Usamos tu correo solo para invitarte al playtest.</span> <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a></p>
 			</form>
 			<div class="hecho" id="hecho" hidden>
 				<img src="img/capsula.webp" alt="" width="96" height="96">
@@ -275,6 +274,8 @@
 			<a href="#cartas" data-es="Cartas" data-en="Cards">Cartas</a>
 			<a href="#personajes" data-es="Personajes" data-en="Heroes">Personajes</a>
 			<a href="#apuntarse" data-es="Playtest" data-en="Playtest">Playtest</a>
+			<a href="profesiones.html" data-es="Profesiones" data-en="Professions">Profesiones</a>
+			<a href="diario.html" data-es="Diario de desarrollo" data-en="Devlog">Diario de desarrollo</a>
 		</nav>
 		<nav aria-label="Comunidad">
 			<h4 data-es="Comunidad" data-en="Community">Comunidad</h4>
@@ -295,6 +296,8 @@
 	</div>
 </footer>
 
+<a class="boton oro cta-movil" id="cta-movil" href="#apuntarse" data-es="Apúntate al playtest gratis" data-en="Join the free playtest">Apúntate al playtest gratis</a>
+
 <div class="modal" id="modal" hidden>
 	<button class="cerrar" id="cerrar" aria-label="Cerrar">
 		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -303,6 +306,6 @@
 </div>
 
 <script src="datos.js"></script>
-<script src="web.js?v=2"></script>
+<script src="web.js?v=5"></script>
 </body>
 </html>

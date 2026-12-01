@@ -98,3 +98,23 @@ window.FAQ = [
 	{ es: ["¿Mi progreso se guardará?", "Durante el playtest puede que haya que empezar de cero alguna vez para probar cambios."], en: ["Will my progress be saved?", "During the playtest we may need to reset progress now and then to test changes."] },
 	{ es: ["¿Lleva NFT o criptomonedas?", "No. Clonafusión es un juego normal: sin NFT y sin criptomonedas."], en: ["Does it have NFTs or crypto?", "No. Clonafusión is a regular game: no NFTs, no crypto."] },
 ];
+
+// Vídeos de los clones (de Escritorio\Cortos Clonafusion\profesiones, los pasa a la web construir.py): solo una muestra,
+// una por clase, como en profesiones.html. Están en video/cortos/<id>.mp4 con su imagen <id>.jpg
+window.CORTOS = ["bombero", "medico", "futbolista", "detective", "soldado", "cocinero"];
+
+// Lo pedisteis, lo cambiamos: opiniones reales que llegaron desde el juego (botón «Enviar opinión») y lo que se cambió.
+// Sin nombres (no tenemos permiso de los testers para publicarlos). Vacío = no sale.
+window.OPINIONES = [
+	{ texto: { es: "No veo bien lo que dicen las cartas.", en: "I can't read what the cards say." },
+		cambio: { es: "Letras del combate un 30 % más grandes y la carta se abre en grande al tocarla, con sus estados explicados.", en: "Combat text 30% bigger, and tapping a card opens it large with its effects explained." } },
+	{ texto: { es: "El minijefe me derrotó, pero murió envenenado y me dio la victoria.", en: "The mini-boss beat me, but it died of poison and I got the win." },
+		cambio: { es: "Si tu héroe cae ya no cuenta como victoria. En la Arena, morir a la vez es empate.", en: "If your hero falls it no longer counts as a win. In the Arena, dying together is a draw." } },
+	{ texto: { es: "Cierres repentinos de la aplicación.", en: "The app closes suddenly." },
+		cambio: { es: "Encontrado y arreglado el cierre del modo historia en el móvil.", en: "Found and fixed the story mode crash on phones." } },
+	{ texto: { es: "En el pase no puedo ver las recompensas anteriores.", en: "I can't see earlier rewards in the pass." },
+		cambio: { es: "El pase y todas las listas se deslizan con el dedo empiece donde empiece.", en: "The pass and every list now scroll with your finger wherever you start." } },
+];
+
+// Código de invitación del Discord: la web enseña cuántos miembros hay (si Discord responde; si no, no sale nada)
+window.DISCORD_INVITACION = "GAE96e7tmc";

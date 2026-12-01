@@ -47,6 +47,8 @@ function ponerIdioma(i) {
 	pintarCartas();
 	pintarPersonajes();
 	pintarListas();
+	pintarCortos();
+	pintarOpiniones();
 	guardar("idioma", i);
 }
 
@@ -179,8 +181,7 @@ function formulario() {
 	form.addEventListener("submit", async (e) => {
 		e.preventDefault();
 		const correo = document.getElementById("f-correo").value.trim();
-		const movil = document.getElementById("f-movil").value.trim();
-		const bien = [comprobar("correo", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)), comprobar("movil", movil.length >= 2)];
+		const bien = [comprobar("correo", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo))];  // (solo el correo: así se anima más gente)
 		if (bien.includes(false)) {
 			form.querySelector('[aria-invalid="true"]').focus();
 			return;
@@ -200,10 +201,6 @@ function formulario() {
 		const C = F.campos || {};
 		const poner = (campo, valor) => { if (C[campo]) datos.append(C[campo], valor); };
 		poner("correo", correo);
-		poner("movil", movil);
-		poner("experiencia", form.experiencia.value);
-		poner("pais", document.getElementById("f-pais").value.trim());
-		poner("novedades", document.getElementById("f-novedades").checked ? "Si" : "No");  // (las opciones del Google Form: «Si» y «No»)
 		try {
 			// (Google Forms no deja leer la respuesta desde otra web: si la petición sale, se da por enviada)
 			await fetch(F.accion, { method: "POST", mode: "no-cors", body: datos });
@@ -221,23 +218,98 @@ function formulario() {
 
 // ---------------------------------------------------------------- vídeo del tráiler (el opening se descubre al instalar el juego)
 
+let abrirVideo = () => {};
+
 function trailer() {
 	const modal = document.getElementById("modal");
 	const video = document.getElementById("video-trailer");
-	const cerrar = () => { video.pause(); modal.hidden = true; document.getElementById("ver-trailer").focus(); };
-	const abrir = () => {
-		const src = "video/trailer_" + idioma + ".mp4";
+	let volver = null;
+	const cerrar = () => { video.pause(); modal.hidden = true; modal.classList.remove("vertical"); (volver || document.getElementById("ver-trailer")).focus(); };
+	// src: el vídeo; vertical: los cortos (9:16); desde: el botón al que vuelve el foco al cerrar
+	abrirVideo = (src, vertical, desde) => {
+		volver = desde || null;
 		if (!video.src.endsWith(src)) video.src = src;
+		video.poster = vertical ? src.replace(".mp4", ".jpg") : "img/portada.jpg";
+		modal.classList.toggle("vertical", !!vertical);
 		modal.hidden = false;
 		video.currentTime = 0;
 		video.play().catch(() => {});
 		document.getElementById("cerrar").focus();
 	};
+	const abrir = (e) => abrirVideo("video/trailer_" + idioma + ".mp4", false, e.currentTarget);
 	document.getElementById("ver-trailer").addEventListener("click", abrir);
 	document.getElementById("ver-trailer-2").addEventListener("click", abrir);
 	document.getElementById("cerrar").addEventListener("click", cerrar);
 	modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
 	document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) cerrar(); });
+}
+
+// ---------------------------------------------------------------- vídeos de los clones (muestra: uno por clase)
+
+function pintarCortos() {
+	const caja = document.getElementById("cortos");
+	const ids = window.CORTOS || [];
+	if (!ids.length || !personajes.length) { document.getElementById("clones").hidden = !ids.length; return; }
+	caja.innerHTML = ids.map((id) => {
+		const p = personajes.find((x) => x.id === id) || { nombre: id, clase: "protector" };
+		const n = idioma === "en" ? (EN[id] || p.nombre) : p.nombre;
+		const cl = CLASES.find((k) => k.id === p.clase);
+		return `<button class="corto" type="button" data-id="${id}" style="--color:var(--${p.clase})" aria-label="${esc(n)}: ${idioma === "es" ? "ver vídeo" : "watch video"}">
+			<video muted loop playsinline preload="none" poster="video/cortos/${id}.jpg" src="video/cortos/${id}.mp4" aria-hidden="true"></video>
+			<span class="corto-velo"></span>
+			<span class="corto-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+			<span class="corto-texto"><span class="corto-clase">${esc(cl ? cl[idioma][0] : "")}</span><span class="corto-nombre">${esc(n)}</span></span>
+		</button>`;
+	}).join("");
+	caja.querySelectorAll(".corto").forEach((b) => b.addEventListener("click", () => abrirVideo(`video/cortos/${b.dataset.id}.mp4`, true, b)));
+	// Se mueven solos (sin sonido) mientras se ven; fuera de la pantalla, quietos
+	if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	const ver = new IntersectionObserver((es) => es.forEach((e) => {
+		const v = e.target.querySelector("video");
+		if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+	}), { threshold: 0.6 });
+	caja.querySelectorAll(".corto").forEach((b) => ver.observe(b));
+}
+
+// ---------------------------------------------------------------- prueba social: miembros del Discord y opiniones
+
+function comunidad() {
+	const cod = window.DISCORD_INVITACION;
+	if (!cod) return;
+	fetch(`https://discord.com/api/v10/invites/${cod}?with_counts=true`).then((r) => r.ok ? r.json() : null).then((d) => {
+		const n = d && d.approximate_member_count;
+		if (!n || n < 20) return;  // (con muy pocos, mejor no enseñarlo)
+		const fmt = new Intl.NumberFormat(idioma === "es" ? "es-ES" : "en-US");
+		document.getElementById("comunidad-miembros").textContent = fmt.format(n);
+		const on = d.approximate_presence_count;
+		document.getElementById("comunidad-conectados").textContent = on ? (idioma === "es" ? ` · ${fmt.format(on)} conectados ahora` : ` · ${fmt.format(on)} online now`) : "";
+		document.getElementById("comunidad").hidden = false;
+	}).catch(() => {});
+}
+
+function pintarOpiniones() {
+	const caja = document.getElementById("opiniones");
+	const ops = window.OPINIONES || [];
+	caja.hidden = !ops.length;
+	const es = idioma === "es";
+	caja.innerHTML = `<h3>${es ? "Lo pedisteis, lo cambiamos" : "You asked, we changed it"}</h3><div class="opiniones-lista">` +
+		ops.map((o) => `<figure class="opinion"><blockquote>${es ? "«" : "“"}${esc(tx(o.texto))}${es ? "»" : "”"}</blockquote>
+		<figcaption>${es ? "Un tester del playtest" : "A playtester"}</figcaption>
+		<p class="opinion-cambio"><span aria-hidden="true">✓</span> ${esc(tx(o.cambio))}</p></figure>`).join("") + "</div>";
+}
+
+// ---------------------------------------------------------------- botón fijo del playtest en el móvil
+// Sale al pasar la portada (donde ya está el botón) y se esconde al llegar al formulario
+
+function ctaMovil() {
+	const b = document.getElementById("cta-movil");
+	const portada = document.getElementById("inicio");
+	const form = document.getElementById("apuntarse");
+	if (!("IntersectionObserver" in window)) return;
+	let enPortada = true, enForm = false;
+	const poner = () => b.classList.toggle("ver", !enPortada && !enForm);
+	new IntersectionObserver(([e]) => { enPortada = e.isIntersecting; poner(); }, { threshold: 0.15 }).observe(portada);
+	new IntersectionObserver(([e]) => { enForm = e.isIntersecting; poner(); }).observe(form);
 }
 
 // ---------------------------------------------------------------- barra sólida al bajar y aparición suave de las secciones
@@ -272,9 +344,11 @@ document.querySelectorAll(".sexo button").forEach((b) => b.addEventListener("cli
 Promise.all([
 	fetch("personajes.json").then((r) => r.json()).catch(() => []),
 	fetch("cartas.json").then((r) => r.json()).catch(() => []),
-]).then(([p, c]) => { personajes = p; cartas = c; pintarPersonajes(); pintarCartas(); });
+]).then(([p, c]) => { personajes = p; cartas = c; pintarPersonajes(); pintarCartas(); pintarCortos(); });
 enlaces();
 animaciones();
+ctaMovil();
+comunidad();
 formulario();
 trailer();
 ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));

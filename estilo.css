@@ -132,18 +132,22 @@ h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: cl
 .poster-dur { position: absolute; right: 0; bottom: 4px; font: 600 13px/1 "Inter", sans-serif; color: var(--suave); padding: 6px 10px; border: 1px solid var(--linea-2); border-radius: 6px; }
 
 /* El juego: filas con captura y texto */
-.rasgo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; align-items: center; }
+.rasgo { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; align-items: center; }
 .rasgo + .rasgo { margin-top: 110px; }
-.rasgo.al-reves { grid-template-columns: 1fr 1.35fr; }
+.rasgo.al-reves { grid-template-columns: 1fr 1.6fr; }
 .rasgo.al-reves .pantalla { order: 2; }
 .pantalla {
 	margin: 0; position: relative; padding: 10px; border-radius: 26px;
-	background: linear-gradient(145deg, #2a2438, #121019); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+	background: linear-gradient(145deg, #ffd666 0%, #f0a91c 18%, #6b3fd1 62%, #2a1d4a 100%);
+	box-shadow: 0 0 0 2px #1b1400, 0 0 50px -10px rgba(255, 201, 60, 0.35), 0 30px 70px -20px rgba(0, 0, 0, 0.85);
+	transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), box-shadow 0.35s;
 }
+.pantalla::after { content: ""; position: absolute; inset: 10px; border-radius: 17px; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55), inset 0 2px 0 3px rgba(255, 255, 255, 0.08); }
+.rasgo:hover .pantalla { transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 0 0 2px #1b1400, 0 0 70px -8px rgba(255, 201, 60, 0.5), 0 36px 80px -20px rgba(0, 0, 0, 0.9); }
 .pantalla img { border-radius: 17px; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .numeral { display: block; font: 600 13px/1 "Inter", sans-serif; letter-spacing: 0.16em; color: var(--tenue); margin-bottom: 16px; }
-.rasgo-texto h3 { margin-bottom: 18px; }
-.rasgo-texto p { color: var(--suave); }
+.rasgo-texto h3 { margin-bottom: 18px; font-size: clamp(28px, 2.8vw, 38px); }
+.rasgo-texto p { color: #d4cde2; }
 
 /* ---------------------------------------------------------------- inspector de cartas */
 .inspector { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 48px; align-items: start; }
@@ -220,6 +224,50 @@ h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: cl
 .cara img { position: absolute; bottom: 0; left: 50%; height: auto; max-width: none; transform: translateX(-50%); transition: transform 0.2s; }
 .cara:hover img { transform: translate(-50%, -4px); }
 
+/* ---------------------------------------------------------------- vídeos de los clones (verticales) */
+.bloque-cortos { overflow: hidden; }
+.cortos {
+	display: grid; grid-auto-flow: column; grid-auto-columns: clamp(200px, 22vw, 260px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(28px, calc((100vw - var(--ancho)) / 2 + 28px));
+	padding: 6px max(28px, calc((100vw - var(--ancho)) / 2 + 28px)) 26px; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
+}
+.corto {
+	all: unset; cursor: pointer; position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; scroll-snap-align: start;
+	background: var(--fondo-3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color) 70%, black), 0 24px 50px -18px rgba(0, 0, 0, 0.9);
+	transition: transform 0.25s cubic-bezier(.2, .7, .2, 1), box-shadow 0.25s;
+}
+.corto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.corto-velo { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 7, 16, 0.92) 0%, rgba(10, 7, 16, 0) 38%); }
+.corto-play { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding-left: 3px; background: rgba(10, 7, 16, 0.55); color: #fff; backdrop-filter: blur(6px); box-shadow: 0 0 0 1px var(--linea-2); transition: background 0.2s, color 0.2s; }
+.corto-texto { position: absolute; left: 18px; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 4px; }
+.corto-clase { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color); }
+.corto-nombre { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: 26px; line-height: 1.05; color: #fff; }
+.corto:hover { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--color), 0 30px 60px -18px rgba(0, 0, 0, 0.95); }
+.corto:hover .corto-play { background: var(--oro); color: #1b1400; }
+.corto:focus-visible { outline: 2px solid var(--oro); outline-offset: 4px; }
+.modal.vertical video { width: auto; height: min(86vh, 960px); aspect-ratio: 9 / 16; max-width: 100%; }
+
+/* ---------------------------------------------------------------- prueba social */
+.comunidad { margin-top: 28px; display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px; border-radius: 999px; text-decoration: none; color: var(--texto); background: rgba(88, 101, 242, 0.16); box-shadow: 0 0 0 1px rgba(140, 150, 255, 0.35); transition: background 0.2s; }
+.comunidad:hover { background: rgba(88, 101, 242, 0.28); }
+.comunidad-caras { display: flex; }
+.comunidad-caras img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--fondo-3); box-shadow: 0 0 0 2px #1a1530; }
+.comunidad-caras img + img { margin-left: -10px; }
+.comunidad b { font-size: 18px; }
+.comunidad small { color: var(--suave); font-size: 14px; }
+.opiniones { margin-top: 72px; }
+.opiniones h3 { margin-bottom: 24px; }
+.opiniones-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.opinion { display: flex; flex-direction: column; }
+.opinion-cambio { margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--linea); color: var(--texto); font-size: 15px; line-height: 1.5; }
+.opinion-cambio span { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--oro); color: #1b1400; font-size: 12px; font-weight: 700; }
+.opinion { margin: 0; padding: 26px; border-radius: var(--r); background: var(--fondo-3); box-shadow: 0 0 0 1px var(--linea); }
+.opinion blockquote { margin: 0 0 10px; font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--texto); }
+.opinion figcaption { font-size: 13px; color: var(--tenue); margin-bottom: 16px; }
+.opinion figcaption b { color: var(--oro); font-weight: 600; }
+
+/* ---------------------------------------------------------------- botón fijo del playtest (solo móvil) */
+.cta-movil { display: none; }
+
 /* ---------------------------------------------------------------- mundos */
 .rejilla-mundos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .rejilla-mundos article { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
@@ -233,7 +281,7 @@ h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: cl
 
 /* ---------------------------------------------------------------- capturas */
 .galeria {
-	display: grid; grid-auto-flow: column; grid-auto-columns: min(640px, 80vw); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+	display: grid; grid-auto-flow: column; grid-auto-columns: min(640px, 80vw); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(28px, calc((100vw - var(--ancho)) / 2 + 28px));
 	padding: 4px max(28px, calc((100vw - var(--ancho)) / 2 + 28px)) 24px; scrollbar-width: thin; scrollbar-color: var(--linea-2) transparent;
 }
 .galeria figure { margin: 0; scroll-snap-align: start; }
@@ -340,6 +388,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 	.pie-marca { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
+	.cta-movil {
+		display: flex; position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom));
+		box-shadow: 0 0 0 2px #1b1400, 0 14px 34px rgba(0, 0, 0, 0.6); transform: translateY(140%); transition: transform 0.3s cubic-bezier(.2, .7, .2, 1);
+	}
+	.cta-movil.ver { transform: none; }
+	.pie { padding-bottom: 110px; }
 	.bloque { padding: 84px 0; }
 	.rasgo, .rasgo.al-reves { grid-template-columns: 1fr; gap: 32px; }
 	.rasgo.al-reves .pantalla { order: 0; }
@@ -372,8 +426,14 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 	.pantalla img { border-radius: 13px; }
 	.mazo { grid-template-columns: repeat(2, 1fr); gap: 14px; }
 	.clases, .rejilla-mundos { grid-template-columns: 1fr; }
+	.clases { gap: 40px; }
+	.caras { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 31%; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+	.caras::-webkit-scrollbar { display: none; }
+	.cara { scroll-snap-align: start; }
+	.cortos { grid-auto-columns: 62vw; padding-left: 16px; padding-right: 16px; gap: 14px; scroll-padding-inline: 16px; }
+	.comunidad { border-radius: 18px; }
 	.tarjeta-form { padding: 22px; }
-	.galeria { padding-left: 16px; padding-right: 16px; }
+	.galeria { padding-left: 16px; padding-right: 16px; scroll-padding-inline: 16px; }
 	.pie-rejilla { grid-template-columns: 1fr 1fr; }
 	.pie-final { flex-direction: column; gap: 6px; }
 }

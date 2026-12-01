@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diario de desarrollo · Clonafusión</title>
+<meta name="description" content="Novedades de cada versión de Clonafusión, el juego de cartas 3v3 para Android en desarrollo: qué cambia y por qué.">
+<link rel="canonical" href="https://clonafusion.com/diario">
+<meta property="og:title" content="Diario de desarrollo · Clonafusión">
+<meta property="og:description" content="Novedades de cada versión de Clonafusión, el juego de cartas 3v3 para Android en desarrollo: qué cambia y por qué.">
+<meta property="og:image" content="https://clonafusion.com/img/portada.jpg">
+<link rel="icon" href="img/caras/heroe.webp">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<style>
+	.pag-cab { padding: 140px 0 48px; background: linear-gradient(0deg, var(--fondo) 0%, rgba(13, 10, 21, 0.75) 60%, rgba(13, 10, 21, 0.9) 100%), url(img/anime/t02_hijo.webp) center 35% / cover; }
+	.pag-cab h1 { font-size: clamp(34px, 5vw, 56px); margin: 0 0 14px; }
+	.pag-cab p { color: #d4cde2; font-size: 18px; max-width: 680px; }
+	.pag { padding: 24px 0 96px; }
+	
+	.entrada { max-width: 760px; padding: 36px 0; border-top: 1px solid var(--linea); }
+	.entrada time { color: var(--oro); font-size: 14px; letter-spacing: 0.06em; }
+	.entrada h2 { margin: 6px 0 18px; font-size: clamp(26px, 3vw, 34px); }
+	.entrada p { color: var(--suave); }
+	.entrada p b { color: var(--texto); }
+	
+</style>
+</head>
+<body>
+<header class="barra solida">
+	<div class="barra-dentro">
+		<a class="marca" href="./"><img src="img/caras/heroe.webp" alt="" width="34" height="34"><span>Clonafusión</span></a>
+		<nav aria-label="Secciones">
+			<a href="./">Inicio</a>
+			<a href="profesiones.html">Profesiones</a>
+			<a href="diario.html">Diario</a>
+			<a href="prensa.html">Prensa</a>
+		</nav>
+		<a href="./#apuntarse" class="boton boton-sm oro">Playtest</a>
+	</div>
+</header>
+<main>
+
+<section class="pag-cab"><div class="envoltura">
+	<h1>Diario de desarrollo</h1>
+	<p>Lo que cambia en cada versión de Clonafusión y por qué. Muchas de estas ideas vienen de los testers del Discord.</p>
+</div></section>
+<section class="pag"><div class="envoltura">
+<article class="entrada"><time datetime="2026-11-25">25 de noviembre de 2026</time><h2>Versión 6: combates de cabeza</h2>
+<p>La sexta versión de la alpha llega con lo que más nos pedían los testers: que ganar dependa de pensar la build y no solo de subir estadísticas.</p>
+<p><b>Combos de habilidades.</b> Seis parejas de habilidades valen mucho más juntas que sueltas: Herida abierta, Filo certero, Metal fundido, Espinas, Sangre tóxica y Golpe de gracia. Al subir de nivel, el juego te avisa si una opción completa un combo.</p>
+<p><b>Enemigos que hay que leer.</b> Ahora salen Blindados (mucha defensa: mejor sangrado, fuego o veneno), Asesinos (pegan fuerte pero aguantan poco) y Limpiadores (se quitan los estados cada 3 rondas). Y cada mundo resiste lo que va con su ecosistema: las máquinas no sangran y los contaminados aguantan el veneno.</p>
+<p><b>Matemáticas contra los atajos.</b> La defensa ya no crece sin techo, los escudos y las curas tienen tope y el veneno deja de crecer al cuadrado. Lo comprobamos con miles de combates simulados antes de tocar el juego.</p>
+<p><b>El clon del viaje.</b> Pega según las estadísticas de sus piezas sin carta: Habilidad para el daño, Ánimo para los críticos, Velocidad para el golpe doble y Vida para el escudo. Y ya pueden ir de viaje los hijos de la clonafusión, así que una buena mezcla también se nota en el PvE.</p>
+<p><b>Arena 3v3 para novatos.</b> La primera vez que entras hay un combate de práctica guiado contra la máquina, sin reloj ni copas en juego.</p>
+<p>Además: tirar 1 o 2 dados en el viaje, energía de viaje en la tienda, tope diario en el pase de batalla y muchos fallos arreglados gracias a los reportes del Discord.</p>
+</article>
+<p style="margin-top:24px"><a class="boton oro" href="./#apuntarse">Apúntate al playtest</a></p></div></section>
+</main>
+<footer class="pie">
+	<div class="envoltura pie-final" style="margin-top:0;border-top:0;padding-top:0">
+		<p>© 2026 TOCOLEX Studio Games. Todos los derechos reservados.</p>
+		<p><a href="./" style="color:var(--suave)">clonafusion.com</a> · <a href="privacidad.html" style="color:var(--suave)">Privacidad</a></p>
+	</div>
+</footer>
+</body>
+</html>
