@@ -29,16 +29,34 @@
 	.dato small { display: block; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tenue); }
 	.dato b { display: block; font-size: 28px; color: var(--oro); margin: 4px 0 2px; }
 	.dato span { font-size: 14px; }
-	.fusiones { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-	.fusion { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
-	.padres { display: flex; align-items: center; gap: 8px; color: var(--texto); font-weight: 600; }
-	.padres img { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
-	.piezas { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
-	.piezas li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
-	.piezas img { width: 26px; height: 26px; border-radius: 50%; }
 	.fecha { font-size: 13px; color: var(--tenue); margin-top: 8px; }
-	.vacio { color: var(--tenue); }
 	.correo { color: var(--texto); font-weight: 600; }
+	.bunker { position: relative; border-radius: 12px; overflow: hidden; background: #0b0d1c url(img/clones/bunker.webp) center / cover; aspect-ratio: 1280 / 628; }
+	.bunker canvas { display: block; width: 100%; cursor: pointer; }
+	.pista { font-size: 14px; color: var(--tenue); margin: 10px 0 0; }
+	#ficha { width: min(720px, 94vw); max-height: 92vh; padding: 22px; border: 2px solid var(--linea); border-radius: 18px; background: #141a3d; color: var(--suave); }
+	#ficha::backdrop { background: rgba(0, 0, 0, 0.7); }
+	#ficha .cerrar { position: absolute; top: 10px; right: 12px; }
+	.ficha-cuerpo { display: flex; gap: 18px; align-items: center; }
+	.ficha-clon { width: 170px; height: 250px; flex: none; background: radial-gradient(ellipse at 50% 92%, rgba(255, 255, 255, 0.12), transparent 60%); }
+	.ficha-datos h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: 34px; margin: 0; }
+	.ficha-sub { margin: 2px 0 12px; font-size: 14px; color: var(--tenue); }
+	.ficha-cartas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+	.ficha-cartas li { display: flex; align-items: center; gap: 8px; color: var(--texto); font-weight: 600; }
+	.ficha-cartas i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+	.ficha-cartas small { min-width: 64px; font-size: 12px; font-weight: 400; color: var(--tenue); }
+	.ficha-tabla small { display: block; font-size: 12px; color: var(--tenue); }
+	.ficha-tabla { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+	.ficha-tabla th { font-size: 13px; font-weight: 700; padding: 4px; }
+	.ficha-tabla td { padding: 6px 4px; text-align: center; border-top: 1px solid var(--linea); color: #fff; }
+	.ficha-tabla td:first-child { text-align: left; }
+	.ficha-tabla .oro { color: var(--oro); }
+	.ficha-barras { margin-top: 12px; display: grid; gap: 6px; }
+	.fstat { display: grid; grid-template-columns: 90px 1fr 36px; align-items: center; gap: 10px; font-size: 14px; }
+	.fstat div { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+	.fstat b { display: block; height: 100%; border-radius: 6px; }
+	.fstat em { font-style: normal; font-weight: 700; color: #fff; text-align: right; }
+	@media (max-width: 560px) { .ficha-cuerpo { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -87,21 +105,23 @@
 			<div class="cifras" id="datos"></div>
 		</div>
 		<div class="tarjeta">
-			<h2 data-es="Tus clonafusiones" data-en="Your clonefusions">Tus clonafusiones</h2>
-			<div class="fusiones" id="fusiones"></div>
+			<h2 data-es="Tu búnker" data-en="Your bunker">Tu búnker</h2>
+			<div class="bunker" id="bunker"></div>
+			<p class="pista" id="pista"></p>
 		</div>
 	</section>
 	<p class="fecha" style="margin-top:32px"><span data-es="Para desvincular tu partida o borrar tus datos:" data-en="To unlink your game or delete your data:">Para desvincular tu partida o borrar tus datos:</span> <a href="borrar-datos.html" data-es="Borrar mis datos" data-en="Delete my data">Borrar mis datos</a> · <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a></p>
 </main>
+<dialog id="ficha"><button class="boton boton-sm fantasma cerrar" type="button" onclick="this.parentNode.close()">✕</button><div id="ficha-caja"></div></dialog>
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="clones.js"></script>
 <script>
 const CLIENTE = "395588702358-p5v4v5nge29rrmc88q1vkuomvev54a2t.apps.googleusercontent.com";
 const local = location.hostname === "localhost";  // (pruebas: ?api=http://127.0.0.1:8799&prueba=TOKEN, sin Google)
 const q = new URLSearchParams(location.search);
 const API = (local && q.get("api")) || "https://api.clonafusion.com";
-const TIPOS = ["cabeza", "muneca", "calzado", "arma"];
-let idioma = "es", token = null, ultimo = null, profes = {}, piezas = {};
+let idioma = "es", token = null, ultimo = null;
 
 const leer = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -150,18 +170,6 @@ function mostrar(r) {
 	pintar(r);
 }
 
-function cara(prof, sexo) {
-	const p = String(prof || "").split(".")[0];
-	return profes[p] ? `img/caras/${p}_${sexo === "mujer" ? "chica" : "chico"}.webp?v=2` : "img/caras/heroe.webp";
-}
-function nombreProf(prof) {
-	const p = profes[String(prof || "").split(".")[0]];
-	return p ? p.nombre : T("Clon", "Clone");
-}
-function origen(c) {  // (profesión de un clon: la suya si es puro; si es hijo, la de su camiseta)
-	return profes[c.origen] ? c.origen : String(((c.genes || {}).franela || [""])[0]).split(".")[0];
-}
-
 function pintar(r) {
 	$("nombre").textContent = r.nombre || T("Jugador", "Player");
 	$("correo").textContent = r.email || "";
@@ -171,20 +179,24 @@ function pintar(r) {
 	if (r.supervivencia) d.push([T("Supervivencia", "Survival"), `${r.supervivencia.oleadas} ${T("oleadas", "waves")}`, `${T("puesto", "rank")} ${r.supervivencia.puesto}/${r.supervivencia.total} · ${r.supervivencia.temporada}`]);
 	d.push([T("Clonafusiones", "Clonefusions"), String((r.clonafusiones || []).length), T("registradas desde la v26", "recorded since v26")]);
 	$("datos").innerHTML = d.map(([a, b, c]) => `<div class="dato"><small>${esc(a)}</small><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join("");
-	const f = (r.clonafusiones || []).slice().reverse();
-	$("fusiones").innerHTML = f.length ? f.map((x) => {
-		const [a, b] = x.padres || [{}, {}];
-		const h = x.hijo || {};
-		const genes = h.genes || {};
-		const lista = TIPOS.map((t) => {
-			const id = (genes[t] || [""])[0];
-			const nom = piezas[id] || nombreProf(id);
-			return `<li><img src="${cara(id, h.sexo)}" alt="" loading="lazy">${esc(nom)}</li>`;
-		}).join("");
-		const fecha = new Date(x.fecha).toLocaleDateString(idioma === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
-		return `<div class="fusion"><div class="padres"><img src="${cara(origen(a), a.sexo)}" alt="">+<img src="${cara(origen(b), b.sexo)}" alt="">
-			<span>${esc(nombreProf(origen(a)))} + ${esc(nombreProf(origen(b)))}</span></div><ul class="piezas">${lista}</ul><p class="fecha">${esc(fecha)}</p></div>`;
-	}).join("") : `<p class="vacio">${esc(T("Aún no hay ninguna. Las clonafusiones que hagas desde la v26 aparecerán aquí.", "None yet. The clonefusions you make from v26 on will show up here."))}</p>`;
+	// El búnker: tu equipo y los hijos de tus clonafusiones paseando; al tocar uno, su ficha
+	Clones.idioma(T);
+	Clones.cargar().then(() => {
+		const vistos = new Set(), lista = [], info = [];
+		const poner = (c, txt) => { const u = c.uid || JSON.stringify(c.genes); if (vistos.has(u)) return; vistos.add(u); lista.push(c); info.push(txt); };
+		(r.equipo || []).forEach((c) => poner(c, T("En tu equipo", "In your team")));
+		(r.clonafusiones || []).slice().reverse().slice(0, 12).forEach((x) => {
+			const [a, b] = x.padres || [{}, {}];
+			const fecha = new Date(x.fecha).toLocaleDateString(idioma === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+			poner(x.hijo || {}, `${T("Hijo de", "Child of")} ${Clones.nombre(a)} ${T("y", "and")} ${Clones.nombre(b)} · ${fecha}`);
+		});
+		$("pista").textContent = lista.length ? T("Toca un clon para ver su ficha.", "Tap a clone to see its card.")
+			: T("Aún no hay clones. Tu equipo y las clonafusiones que hagas desde la v26 aparecerán aquí.", "No clones yet. Your team and the clonefusions you make from v26 on will show up here.");
+		Clones.bunker($("bunker"), lista, (c) => {
+			Clones.ficha($("ficha-caja"), c, info[lista.indexOf(c)]);
+			$("ficha").showModal();
+		});
+	}).catch(() => {});
 }
 
 $("f-codigo").addEventListener("submit", async (e) => {
@@ -221,11 +233,6 @@ function iniciarGoogle() {
 }
 
 ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));
-Promise.all([fetch("personajes.json").then((r) => r.json()), fetch("cartas.json").then((r) => r.json())]).then(([p, c]) => {
-	p.forEach((x) => { profes[x.id] = x; });
-	c.forEach((x) => { piezas[x.id] = x.nombre; });
-	if (ultimo) pintar(ultimo);
-}).catch(() => {});
 try { token = sessionStorage.getItem("cuenta_token"); } catch (e) {}
 if (local && q.get("prueba")) token = q.get("prueba");
 if (token) cargar(); else iniciarGoogle();
