@@ -64,6 +64,11 @@ h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: cl
 .boton:active { transform: translateY(1px); }
 .boton.oro { background: var(--oro); color: #1b1400; }
 .boton.oro:hover { background: #ffd666; }
+.boton.play { background: #000; color: #fff; border-color: #a6a6a6; gap: 12px; padding: 0 22px 0 16px; text-align: left; }
+.boton.play:hover { background: #1a1a1a; }
+.play-txt { display: flex; flex-direction: column; gap: 3px; }
+.play-txt small { font-size: 10px; font-weight: 500; letter-spacing: 0.06em; }
+.play-txt b { font-size: 20px; font-weight: 600; letter-spacing: 0; }
 .boton.fantasma { background: rgba(255, 255, 255, 0.06); color: var(--texto); border-color: var(--linea-2); backdrop-filter: blur(6px); }
 .boton.fantasma:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.32); }
 .boton-sm { min-height: 40px; padding: 0 18px; font-size: 15px; }

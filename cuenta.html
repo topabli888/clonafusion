@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu cuenta · Clonafusión</title>
+<meta name="description" content="Entra con Google y vincula tu partida de Clonafusión: tu liga, tu progreso y tus clonafusiones.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://clonafusion.com/cuenta">
+<link rel="icon" href="img/caras/heroe.webp">
+<link rel="stylesheet" href="estilo.css">
+<style>
+	.cuenta { max-width: 960px; margin: 0 auto; padding: 48px 24px 96px; color: var(--suave); line-height: 1.6; }
+	.cuenta h1 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: clamp(36px, 6vw, 52px); line-height: 1.05; margin: 24px 0 8px; color: #fff; }
+	.cuenta h2 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: 26px; margin: 0 0 14px; color: #fff; }
+	.cuenta .volver { font-size: 14px; color: var(--suave); text-decoration: none; }
+	.cuenta .volver:hover { color: var(--texto); }
+	.cuenta a { color: var(--oro); }
+	.tarjeta { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linea); border-radius: var(--r); padding: 24px; margin-top: 20px; }
+	.fila { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+	.pasos { margin: 0 0 18px; padding-left: 22px; }
+	.pasos b { color: var(--texto); }
+	.codigo { display: flex; gap: 10px; flex-wrap: wrap; }
+	.codigo input { flex: 1 1 200px; min-height: 52px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--linea-2, #444); background: rgba(0, 0, 0, 0.35);
+		color: #fff; font: 700 26px/1 "Inter", system-ui, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; }
+	.mal { color: var(--dano); margin: 10px 0 0; }
+	.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+	.dato { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linea); border-radius: 12px; padding: 16px; }
+	.dato small { display: block; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tenue); }
+	.dato b { display: block; font-size: 28px; color: var(--oro); margin: 4px 0 2px; }
+	.dato span { font-size: 14px; }
+	.fusiones { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+	.fusion { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
+	.padres { display: flex; align-items: center; gap: 8px; color: var(--texto); font-weight: 600; }
+	.padres img { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+	.piezas { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
+	.piezas li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+	.piezas img { width: 26px; height: 26px; border-radius: 50%; }
+	.fecha { font-size: 13px; color: var(--tenue); margin-top: 8px; }
+	.vacio { color: var(--tenue); }
+	.correo { color: var(--texto); font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="cuenta">
+	<div class="fila">
+		<a class="volver" href="./">← Clonafusión</a>
+		<button class="boton boton-sm fantasma" id="idioma" type="button">EN</button>
+	</div>
+	<h1 data-es="Tu cuenta" data-en="Your account">Tu cuenta</h1>
+
+	<!-- 1. Sin entrar -->
+	<section class="tarjeta" id="v-entrar">
+		<p data-es="Entra con tu cuenta de Google (la misma con la que juegas en Google Play) para ver tu liga, tu progreso y todas tus clonafusiones." data-en="Sign in with your Google account (the one you play with on Google Play) to see your league, your progress and all your clonefusions.">Entra con tu cuenta de Google (la misma con la que juegas en Google Play) para ver tu liga, tu progreso y todas tus clonafusiones.</p>
+		<div id="boton-google"></div>
+		<p class="mal" id="e-entrar" hidden></p>
+	</section>
+
+	<!-- 2. Dentro, sin partida vinculada -->
+	<section class="tarjeta" id="v-vincular" hidden>
+		<h2 data-es="Vincula tu partida" data-en="Link your game">Vincula tu partida</h2>
+		<ol class="pasos">
+			<li data-es="Abre Clonafusión en tu móvil." data-en="Open Clonafusión on your phone.">Abre Clonafusión en tu móvil.</li>
+			<li><span data-es="Ve a" data-en="Go to">Ve a</span> <b data-es="Opciones → Perfil → Vincular con la web" data-en="Options → Profile → Link with the website">Opciones → Perfil → Vincular con la web</b>.</li>
+			<li data-es="Escribe aquí el código de 6 letras que te sale (vale 10 minutos)." data-en="Enter here the 6-letter code it shows (valid for 10 minutes).">Escribe aquí el código de 6 letras que te sale (vale 10 minutos).</li>
+		</ol>
+		<form class="codigo" id="f-codigo">
+			<input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" aria-label="Código">
+			<button class="boton oro" type="submit" data-es="Vincular" data-en="Link">Vincular</button>
+		</form>
+		<p class="mal" id="e-codigo" hidden></p>
+	</section>
+
+	<!-- 3. Dentro y vinculada -->
+	<section id="v-datos" hidden>
+		<div class="tarjeta">
+			<div class="fila">
+				<div>
+					<h2 id="nombre" style="margin:0"></h2>
+					<span class="correo" id="correo"></span>
+				</div>
+				<button class="boton boton-sm fantasma" id="salir" type="button" data-es="Salir" data-en="Sign out">Salir</button>
+			</div>
+		</div>
+		<div class="tarjeta">
+			<h2 data-es="Tu progreso" data-en="Your progress">Tu progreso</h2>
+			<div class="cifras" id="datos"></div>
+		</div>
+		<div class="tarjeta">
+			<h2 data-es="Tus clonafusiones" data-en="Your clonefusions">Tus clonafusiones</h2>
+			<div class="fusiones" id="fusiones"></div>
+		</div>
+	</section>
+	<p class="fecha" style="margin-top:32px"><span data-es="Para desvincular tu partida o borrar tus datos:" data-en="To unlink your game or delete your data:">Para desvincular tu partida o borrar tus datos:</span> <a href="borrar-datos.html" data-es="Borrar mis datos" data-en="Delete my data">Borrar mis datos</a> · <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a></p>
+</main>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CLIENTE = "395588702358-p5v4v5nge29rrmc88q1vkuomvev54a2t.apps.googleusercontent.com";
+const local = location.hostname === "localhost";  // (pruebas: ?api=http://127.0.0.1:8799&prueba=TOKEN, sin Google)
+const q = new URLSearchParams(location.search);
+const API = (local && q.get("api")) || "https://api.clonafusion.com";
+const TIPOS = ["cabeza", "muneca", "calzado", "arma"];
+let idioma = "es", token = null, ultimo = null, profes = {}, piezas = {};
+
+const leer = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (id) => document.getElementById(id);
+const T = (es, en) => idioma === "es" ? es : en;
+
+function ponerIdioma(i) {
+	idioma = i;
+	document.documentElement.lang = i;
+	document.querySelectorAll("[data-es]").forEach((el) => { el.textContent = el.dataset[i]; });
+	$("idioma").textContent = i === "es" ? "EN" : "ES";
+	if (ultimo) pintar(ultimo);
+}
+$("idioma").addEventListener("click", () => { ponerIdioma(idioma === "es" ? "en" : "es"); guardar("idioma", idioma); });
+
+function ver(v) {
+	for (const id of ["v-entrar", "v-vincular", "v-datos"]) $(id).hidden = id !== v;
+}
+
+async function pedir(ruta, datos) {
+	const r = await fetch(API + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+	const j = await r.json().catch(() => ({}));
+	if (r.status === 400 && j.error === "token") throw new Error("token");
+	if (!r.ok) throw new Error("red");
+	return j;
+}
+
+function fallo(e, donde) {
+	if (e.message === "token") { salir(); $("e-entrar").textContent = T("Tu sesión ha caducado: vuelve a entrar.", "Your session expired: sign in again."); $("e-entrar").hidden = false; return; }
+	$(donde).textContent = T("No se pudo conectar con el servidor. Inténtalo de nuevo.", "Couldn't reach the server. Please try again.");
+	$(donde).hidden = false;
+}
+
+async function cargar() {
+	try {
+		const r = await pedir("/cuenta", { token });
+		mostrar(r);
+	} catch (e) { fallo(e, "e-entrar"); }
+}
+
+function mostrar(r) {
+	ultimo = r;
+	if (!r.vinculada) { ver("v-vincular"); $("codigo").focus(); return; }
+	ver("v-datos");
+	pintar(r);
+}
+
+function cara(prof, sexo) {
+	const p = String(prof || "").split(".")[0];
+	return profes[p] ? `img/caras/${p}_${sexo === "mujer" ? "chica" : "chico"}.webp?v=2` : "img/caras/heroe.webp";
+}
+function nombreProf(prof) {
+	const p = profes[String(prof || "").split(".")[0]];
+	return p ? p.nombre : T("Clon", "Clone");
+}
+function origen(c) {  // (profesión de un clon: la suya si es puro; si es hijo, la de su camiseta)
+	return profes[c.origen] ? c.origen : String(((c.genes || {}).franela || [""])[0]).split(".")[0];
+}
+
+function pintar(r) {
+	$("nombre").textContent = r.nombre || T("Jugador", "Player");
+	$("correo").textContent = r.email || "";
+	const d = [];
+	if (r.arena) d.push([T("Arena", "Arena"), r.arena.liga, `${r.arena.copas} ${T("copas", "trophies")} · ${r.arena.victorias}V ${r.arena.derrotas}D · ${T("puesto", "rank")} ${r.arena.puesto}/${r.arena.total}`]);
+	if (r.pve) d.push([T("Modo historia", "Story mode"), `${T("Mundo", "World")} ${r.pve.mundo}`, `${r.pve.casillas} ${T("casillas", "tiles")} · ${T("puesto", "rank")} ${r.pve.puesto}/${r.pve.total}`]);
+	if (r.supervivencia) d.push([T("Supervivencia", "Survival"), `${r.supervivencia.oleadas} ${T("oleadas", "waves")}`, `${T("puesto", "rank")} ${r.supervivencia.puesto}/${r.supervivencia.total} · ${r.supervivencia.temporada}`]);
+	d.push([T("Clonafusiones", "Clonefusions"), String((r.clonafusiones || []).length), T("registradas desde la v26", "recorded since v26")]);
+	$("datos").innerHTML = d.map(([a, b, c]) => `<div class="dato"><small>${esc(a)}</small><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join("");
+	const f = (r.clonafusiones || []).slice().reverse();
+	$("fusiones").innerHTML = f.length ? f.map((x) => {
+		const [a, b] = x.padres || [{}, {}];
+		const h = x.hijo || {};
+		const genes = h.genes || {};
+		const lista = TIPOS.map((t) => {
+			const id = (genes[t] || [""])[0];
+			const nom = piezas[id] || nombreProf(id);
+			return `<li><img src="${cara(id, h.sexo)}" alt="" loading="lazy">${esc(nom)}</li>`;
+		}).join("");
+		const fecha = new Date(x.fecha).toLocaleDateString(idioma === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+		return `<div class="fusion"><div class="padres"><img src="${cara(origen(a), a.sexo)}" alt="">+<img src="${cara(origen(b), b.sexo)}" alt="">
+			<span>${esc(nombreProf(origen(a)))} + ${esc(nombreProf(origen(b)))}</span></div><ul class="piezas">${lista}</ul><p class="fecha">${esc(fecha)}</p></div>`;
+	}).join("") : `<p class="vacio">${esc(T("Aún no hay ninguna. Las clonafusiones que hagas desde la v26 aparecerán aquí.", "None yet. The clonefusions you make from v26 on will show up here."))}</p>`;
+}
+
+$("f-codigo").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	const codigo = $("codigo").value.trim().toUpperCase();
+	$("e-codigo").hidden = true;
+	if (!/^[A-Z0-9]{6}$/.test(codigo)) { $("e-codigo").textContent = T("El código tiene 6 letras o números.", "The code has 6 letters or numbers."); $("e-codigo").hidden = false; return; }
+	try {
+		const r = await pedir("/cuenta_vincular", { token, codigo });
+		if (r.ok === false) { $("e-codigo").textContent = T("Código incorrecto o caducado. Pide uno nuevo en el juego.", "Wrong or expired code. Get a new one in the game."); $("e-codigo").hidden = false; return; }
+		mostrar(r);
+	} catch (err) { fallo(err, "e-codigo"); }
+});
+
+function salir() {
+	token = null; ultimo = null;
+	try { sessionStorage.removeItem("cuenta_token"); } catch (e) {}
+	if (window.google) google.accounts.id.disableAutoSelect();
+	ver("v-entrar");
+}
+$("salir").addEventListener("click", salir);
+
+function entrar(respuesta) {
+	token = respuesta.credential;
+	try { sessionStorage.setItem("cuenta_token", token); } catch (e) {}
+	$("e-entrar").hidden = true;
+	cargar();
+}
+
+function iniciarGoogle() {
+	if (!window.google) return setTimeout(iniciarGoogle, 200);
+	google.accounts.id.initialize({ client_id: CLIENTE, callback: entrar });
+	google.accounts.id.renderButton($("boton-google"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", locale: idioma });
+}
+
+ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));
+Promise.all([fetch("personajes.json").then((r) => r.json()), fetch("cartas.json").then((r) => r.json())]).then(([p, c]) => {
+	p.forEach((x) => { profes[x.id] = x; });
+	c.forEach((x) => { piezas[x.id] = x.nombre; });
+	if (ultimo) pintar(ultimo);
+}).catch(() => {});
+try { token = sessionStorage.getItem("cuenta_token"); } catch (e) {}
+if (local && q.get("prueba")) token = q.get("prueba");
+if (token) cargar(); else iniciarGoogle();
+if (token && !local) iniciarGoogle();
+</script>
+</body>
+</html>
