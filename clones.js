@@ -14,7 +14,18 @@ const Clones = (() => {
 	let D = null, T = (es) => es;
 	const imgs = {};
 	const rad = (g) => g * Math.PI / 180;
-	const imagen = (ruta) => imgs[ruta] || (imgs[ruta] = Object.assign(new Image(), { src: R + ruta + ".webp" }));
+	const hojas = {};
+	// Una pieza («carpeta/pieza»), recortada de la hoja de su carpeta (img/clones/<carpeta>.webp): un canvas con «listo»
+	function imagen(ruta) {
+		if (imgs[ruta]) return imgs[ruta];
+		const [carpeta, n] = ruta.split("/"), a = D.carpetas[carpeta].atlas[n];
+		const c = imgs[ruta] = document.createElement("canvas");
+		c.width = a[2]; c.height = a[3]; c.listo = false;
+		const h = hojas[carpeta] || (hojas[carpeta] = Object.assign(new Image(), { src: R + carpeta + ".webp" }));
+		const hacer = () => { c.getContext("2d").drawImage(h, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); c.listo = true; };
+		if (h.complete && h.naturalWidth) hacer(); else h.addEventListener("load", hacer);
+		return c;
+	}
 	// Personaje2D._descalza_recortada: la pierna descalza (o el brazo desnudo), pero por debajo de «desde» solo lo que
 	// cabe dentro de la silueta de la pieza entera del calzado (o de la muñeca) colocada en «off» (en px del juego).
 	// Sin esto el pie descalzo asoma por detrás de una bota más pequeña
@@ -22,8 +33,8 @@ const Clones = (() => {
 		const c = document.createElement("canvas"), a = imagen(ruta), m = imagen(mascara);
 		c.listo = false;
 		const hacer = () => {
-			if (!(a.complete && a.naturalWidth && m.complete && m.naturalWidth)) return setTimeout(hacer, 50);
-			const k = D.escala, w = a.naturalWidth, h = a.naturalHeight;
+			if (!(a.listo && m.listo)) return setTimeout(hacer, 50);
+			const k = D.escala, w = a.width, h = a.height;
 			c.width = w; c.height = h;
 			const x = c.getContext("2d");
 			x.drawImage(a, 0, 0);
@@ -137,7 +148,7 @@ const Clones = (() => {
 		const de = (n) => mundo[n] || (mundo[n] = (PADRE[n] ? de(PADRE[n]) : raiz).translate(p[n][0], p[n][1]).rotate(p[n][2] * 180 / Math.PI));
 		const k = 1 / D.escala;
 		for (const d of m.dibujos) {
-			if (d.img.listo === false || (d.img.listo === undefined && !(d.img.complete && d.img.naturalWidth))) continue;
+			if (!d.img.listo) continue;
 			ctx.setTransform(ctx.__base.multiply(de(d.n)));
 			ctx.drawImage(d.img, d.pos[0], d.pos[1], d.img.width * k, d.img.height * k);
 		}
