@@ -349,6 +349,6 @@ enlaces();
 animaciones();
 ctaMovil();
 comunidad();
-formulario();
+
 trailer();
 ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));

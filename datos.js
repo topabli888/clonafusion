@@ -18,7 +18,7 @@ window.FORMULARIO = {
 };
 
 // Fase del playtest (la etiqueta de arriba y la hoja de ruta)
-window.FASE = { es: "Playtest cerrado · Android", en: "Closed playtest · Android" };
+window.FASE = { es: "Ya en Google Play · Android", en: "Out now on Google Play · Android" };
 
 // Cartas del inspector: lo táctico de cada una (los números y el efecto vienen del juego: cartas.json)
 window.CARTAS = {
@@ -84,19 +84,18 @@ window.PORQUE = [
 window.RUTA = [
 	{ estado: "hecho", es: ["Modo historia", "6 mundos, jefes, tablero y búnker"], en: ["Story mode", "6 worlds, bosses, board and bunker"] },
 	{ estado: "hecho", es: ["Clonafusión y evolución", "hijos con 7 piezas, niveles hasta 70 y cartas de nivel 2"], en: ["Clonefusion and evolution", "children with 7 pieces, levels up to 70 and level 2 cards"] },
-	{ estado: "ahora", es: ["Playtest cerrado", "equilibrio de las cartas, Arena en directo y ranking"], en: ["Closed playtest", "card balance, live Arena and ranking"] },
+	{ estado: "hecho", es: ["Lanzamiento en Google Play", "gratis para jugar"], en: ["Google Play launch", "free to play"] },
+	{ estado: "ahora", es: ["Arena en directo y ranking", "equilibrio de las cartas con lo que contáis"], en: ["Live Arena and ranking", "card balance from your feedback"] },
 	{ estado: "despues", es: ["Temporadas y torneos", "premios por liga cada temporada"], en: ["Seasons and tournaments", "league rewards every season"] },
-	{ estado: "despues", es: ["Lanzamiento en Google Play", "gratis para jugar"], en: ["Google Play launch", "free to play"] },
 ];
 
 // Preguntas frecuentes
 window.FAQ = [
 	{ es: ["¿Cuánto dura una partida?", "Un combate de la Arena dura unos 3-5 minutos. Un viaje del modo historia, unos 10."], en: ["How long is a match?", "An Arena fight takes about 3-5 minutes. A story mode run, about 10."] },
-	{ es: ["¿Qué necesito para probarlo?", "Un móvil Android (7 o más reciente) y una cuenta de Google para recibir la invitación de Google Play."], en: ["What do I need?", "An Android phone (7 or newer) and a Google account to get the Google Play invite."] },
-	{ es: ["¿Es gratis?", "Sí. El playtest es gratis y el juego será gratis para jugar."], en: ["Is it free?", "Yes. The playtest is free and the game will be free to play."] },
+	{ es: ["¿Qué necesito para probarlo?", "Un móvil Android (7 o más reciente). Se descarga gratis desde Google Play."], en: ["What do I need?", "An Android phone (7 or newer). It's a free download on Google Play."] },
+	{ es: ["¿Es gratis?", "Sí. Es gratis para jugar."], en: ["Is it free?", "Yes. It's free to play."] },
 	{ es: ["¿Cómo informo de fallos?", "En el Discord, en el canal de fallos, con una captura y qué estabas haciendo."], en: ["How do I report bugs?", "On the Discord, in the bugs channel, with a screenshot and what you were doing."] },
-	{ es: ["¿Mi progreso se guardará?", "Durante el playtest puede que haya que empezar de cero alguna vez para probar cambios."], en: ["Will my progress be saved?", "During the playtest we may need to reset progress now and then to test changes."] },
-	{ es: ["¿Lleva NFT o criptomonedas?", "No. Clonafusión es un juego normal: sin NFT y sin criptomonedas."], en: ["Does it have NFTs or crypto?", "No. Clonafusión is a regular game: no NFTs, no crypto."] },
+		{ es: ["¿Lleva NFT o criptomonedas?", "No. Clonafusión es un juego normal: sin NFT y sin criptomonedas."], en: ["Does it have NFTs or crypto?", "No. Clonafusión is a regular game: no NFTs, no crypto."] },
 ];
 
 // Vídeos de los clones (de Escritorio\Cortos Clonafusion\profesiones, los pasa a la web construir.py): solo una muestra,
