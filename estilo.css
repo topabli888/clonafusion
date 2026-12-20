@@ -55,6 +55,18 @@ h3 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: cl
 .saltar:focus { left: 8px; }
 .envoltura { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 28px; }
 
+/* ---------------------------------------------------------------- ranking de Supervivencia */
+.podio { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.podio li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 12px; background: var(--fondo-3); border: 1px solid var(--linea); }
+.podio .puesto { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: 24px; color: var(--suave); }
+.podio .quien { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podio .marca-o { color: var(--suave); white-space: nowrap; }
+.podio .marca-o b { color: var(--texto); font-size: 22px; }
+.podio li:first-child { border-color: var(--oro); }
+.podio li:first-child .puesto, .podio li:first-child .marca-o b { color: var(--oro); }
+.podio-pie { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-top: 24px; }
+.podio-pie p { margin: 0; color: var(--suave); }
+
 /* ---------------------------------------------------------------- botones */
 .boton {
 	display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px;
@@ -430,7 +442,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 	.pantalla { padding: 6px; border-radius: 18px; }
 	.pantalla img { border-radius: 13px; }
 	.mazo { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-	.clases, .rejilla-mundos { grid-template-columns: 1fr; }
+	.clases, .rejilla-mundos { grid-template-columns: minmax(0, 1fr); }
 	.clases { gap: 40px; }
 	.caras { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 31%; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
 	.caras::-webkit-scrollbar { display: none; }

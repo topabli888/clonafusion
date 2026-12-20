@@ -49,6 +49,7 @@ function ponerIdioma(i) {
 	pintarListas();
 	pintarCortos();
 	pintarOpiniones();
+	pintarSupervivencia();
 	guardar("idioma", i);
 }
 
@@ -298,6 +299,39 @@ function pintarOpiniones() {
 		<p class="opinion-cambio"><span aria-hidden="true">✓</span> ${esc(tx(o.cambio))}</p></figure>`).join("") + "</div>";
 }
 
+// ---------------------------------------------------------------- ranking de Supervivencia (en directo, del servidor)
+// Con menos de 3 jugadores (al empezar la temporada) o si el servidor no responde, el apartado no sale
+
+let superv = null;
+
+// Los nombres los elige cada jugador: si lleva un insulto o parece un correo, una web o un teléfono, sale «Jugador»
+const FEAS = /put[ao]|mierd|cabron|gilipol|maric[oa]n|pendej|verga|culer[oa]|zorra|follar|nazi|hitler|violador|fuck|shit|bitch|nigg|faggot|whore|cunt|rapist|porn/;
+const FEAS_SUELTAS = /(^|[^a-z])(polla|co[nñ]o|culo|pene|sexo|sex|dick|cock|ass|rape)([^a-z]|$)/;
+function nombreLimpio(n) {
+	n = String(n ?? "").trim();
+	const s = n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[0134578@$]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s" }[c]));
+	const mal = !n || FEAS.test(s.replace(/[^a-z]/g, "").replace(/(com|di|dis|re)put[ao]|vergara|ignazi|yoshit/g, "")) || FEAS_SUELTAS.test(s) || /\S@\S|https?:|www\.|\.(com|net|org|es)\b|(\d[ .-]?){7,}/i.test(n);
+	return mal ? (idioma === "es" ? "Jugador" : "Player") : n;
+}
+
+function pintarSupervivencia() {
+	if (!superv) return;
+	const es = idioma === "es", dias = Math.ceil(superv.fin / 86400);
+	document.getElementById("lista-superv").innerHTML = superv.tabla.slice(0, 5).map((f) =>
+		`<li><span class="puesto">${+f.puesto}</span><span class="quien">${esc(nombreLimpio(f.nombre))}</span><span class="marca-o"><b>${+f.oleadas}</b> ${es ? "oleadas" : "waves"}</span></li>`).join("");
+	document.getElementById("superv-fin").textContent = dias <= 1 ? (es ? "¡Último día de la temporada!" : "Last day of the season!")
+		: (es ? `La temporada termina en ${dias} días.` : `The season ends in ${dias} days.`);
+	document.getElementById("supervivencia").hidden = false;
+}
+
+function supervivencia() {
+	fetch("https://api.clonafusion.com/ranking_supervivencia").then((r) => r.ok ? r.json() : null).then((d) => {
+		if (!d || !Array.isArray(d.tabla) || d.tabla.length < 3) return;
+		superv = d;
+		pintarSupervivencia();
+	}).catch(() => {});
+}
+
 // ---------------------------------------------------------------- botón fijo del playtest en el móvil
 // Sale al pasar la portada (donde ya está el botón) y se esconde al llegar al formulario
 
@@ -349,6 +383,7 @@ enlaces();
 animaciones();
 ctaMovil();
 comunidad();
+supervivencia();
 
 trailer();
 ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));

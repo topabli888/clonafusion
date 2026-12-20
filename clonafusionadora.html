@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clonafusionadora: mezcla dos personajes · Clonafusión</title>
+<meta name="description" content="Elige dos de las 36 profesiones de Clonafusión, mézclalas y mira qué clon nace. Gratis y sin instalar nada.">
+<link rel="canonical" href="https://clonafusion.com/clonafusionadora">
+<meta property="og:title" content="Clonafusionadora: mezcla dos personajes y mira qué clon nace">
+<meta property="og:description" content="Elige dos de las 36 profesiones de Clonafusión, mézclalas y comparte tu clon.">
+<meta property="og:image" content="https://clonafusion.com/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0a15">
+<link rel="icon" href="img/caras/heroe.webp">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=5">
+<style>
+	.fus { padding: 104px 0 96px; }
+	.fus h1 { font-family: "Clonafusion Display", "Lilita One", sans-serif; font-size: clamp(26px, 8.4vw, 54px); line-height: 1.05; }
+	.fus-intro { color: var(--suave); margin: 10px 0 24px; max-width: 760px; }
+	.escena { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--linea-2); aspect-ratio: 1280 / 600;
+		background: linear-gradient(rgba(13, 10, 21, 0.15), rgba(13, 10, 21, 0.45)), url(img/clones/bunker.webp) center 70% / cover; }
+	.escena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.padres { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+	.padre { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--linea-2); background: var(--fondo-3);
+		color: var(--texto); font: 600 17px/1.25 "Inter", sans-serif; text-align: left; cursor: pointer; }
+	.padre:hover { border-color: var(--oro); }
+	.padre:disabled { cursor: wait; }
+	.padre img { width: 56px; height: 50px; object-fit: contain; flex: none; }
+	.padre .mas { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--linea-2); color: var(--oro); font-size: 26px; }
+	.padre small { display: block; font-weight: 400; font-size: 14px; color: var(--suave); }
+	.acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+	.acciones .oro { min-width: 220px; }
+	.fus .boton:disabled { opacity: 0.45; cursor: not-allowed; }
+	.resultado { margin-top: 36px; scroll-margin-top: 90px; }
+	.resultado h2 { font-size: clamp(28px, 4vw, 42px); }
+	.resultado > p { color: var(--suave); margin: 8px 0 20px; }
+	.herencia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+	.herencia li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--fondo-3); border-left: 4px solid var(--color); }
+	.herencia img { width: 48px; height: 42px; object-fit: contain; flex: none; }
+	.herencia small { display: block; font-size: 13px; color: var(--suave); }
+	.herencia b { display: block; line-height: 1.25; }
+	.resultado h3 { margin: 32px 0 6px; font-size: 26px; }
+	.resultado h3 + p { color: var(--suave); margin: 0 0 14px; }
+	.tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16px; background: var(--fondo-3); border-radius: 14px; overflow: hidden; }
+	.tabla th { padding: 12px 6px 8px; font-size: 14px; }
+	.tabla td { padding: 10px 6px; text-align: center; border-top: 1px solid var(--linea); font-weight: 600; }
+	.tabla td:first-child, .tabla th:first-child { text-align: left; padding-left: 16px; }
+	.tabla th:first-child { width: 40%; }
+	.tabla .corto { display: none; }
+	.tabla small { display: block; font-weight: 400; font-size: 13px; color: var(--suave); }
+	.tabla .cero { color: var(--tenue); font-weight: 400; }
+	.tabla .oro-t { color: var(--oro); }
+	.tabla .total td { font-size: 22px; vertical-align: top; }
+	.tabla .barra-s { display: block; height: 8px; margin: 6px 8px 0; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+	.tabla .barra-s i { display: block; height: 100%; border-radius: 4px; }
+	.sello { display: inline-block; margin-top: 5px; padding: 2px 10px; border-radius: 9px; border: 2px solid var(--s); background: color-mix(in srgb, var(--s) 50%, black); color: #fff; font: 600 13px/1.35 "Inter", sans-serif; white-space: nowrap; }
+	.sello.brilla { box-shadow: 0 0 10px var(--s); }
+	.fin { margin-top: 28px; padding: 24px; border-radius: 16px; border: 1px solid var(--linea-2); background: var(--fondo-2); display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; }
+	.fin p { margin: 0; max-width: 560px; }
+	#elegir { width: min(820px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--linea-2); border-radius: 18px; background: var(--fondo-2); color: var(--texto); }
+	#elegir::backdrop { background: rgba(0, 0, 0, 0.7); }
+	.elegir-cab { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; background: var(--fondo-2); border-bottom: 1px solid var(--linea); }
+	.elegir-cab h2 { font-size: 26px; margin-right: auto; }
+	.elegir-lista { padding: 4px 20px 24px; }
+	.elegir-lista h3 { font-size: 20px; margin: 18px 0 8px; color: var(--color); }
+	.elegir-caras { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+	.elegir-caras button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--linea); background: var(--fondo-3); color: var(--texto); font: 500 13px/1.2 "Inter", sans-serif; cursor: pointer; }
+	.elegir-caras button:hover { border-color: var(--color); }
+	.elegir-caras button:disabled { opacity: 0.3; cursor: not-allowed; }
+	.elegir-caras img { width: 72px; height: 60px; object-fit: contain; }
+	@media (max-width: 1080px) { .barra-dentro .idioma { margin-left: auto; } }
+	@media (max-width: 560px) {
+		.tabla { font-size: 14px; }
+		.tabla th { font-size: 12px; padding: 10px 2px 6px; }
+		.tabla td { padding: 9px 2px; }
+		.tabla td:first-child, .tabla th:first-child { padding-left: 10px; }
+		.tabla .total td { font-size: 18px; }
+		.tabla .barra-s { margin: 6px 4px 0; }
+		.sello { font-size: 12px; padding: 1px 7px; white-space: normal; }
+		.tabla .largo { display: none; }
+		.tabla .corto { display: inline; }
+		.fus { padding-top: 88px; }
+		.escena { aspect-ratio: 1 / 1; }
+		.padres { gap: 10px; }
+		.padre { flex-direction: column; text-align: center; gap: 6px; padding: 12px 8px; font-size: 15px; }
+		.acciones .boton { flex: 1 1 100%; }
+		.elegir-cab { padding: 12px 14px; }
+		.elegir-cab h2 { font-size: 22px; flex: 1 1 60%; }
+		.elegir-cab .sexo { order: 3; }
+		.elegir-lista { padding: 0 14px 20px; }
+		.elegir-caras { grid-template-columns: repeat(3, 1fr); }
+	}
+</style>
+</head>
+<body>
+<header class="barra solida">
+	<div class="barra-dentro">
+		<a class="marca" href="./" aria-label="Clonafusión"><img src="img/caras/heroe.webp" alt="" width="34" height="34"><span>Clonafusión</span></a>
+		<nav aria-label="Secciones">
+			<a href="./" data-es="Inicio" data-en="Home">Inicio</a>
+			<a href="profesiones.html" data-es="Profesiones" data-en="Professions">Profesiones</a>
+		</nav>
+		<button class="idioma" id="idioma" type="button" aria-label="Cambiar idioma / Change language">EN</button>
+		<a class="boton boton-sm oro" data-play target="_blank" rel="noopener" data-es="Jugar" data-en="Play">Jugar</a>
+	</div>
+</header>
+
+<main class="fus"><div class="envoltura">
+	<h1 data-es="Clonafusionadora" data-en="Clonefuser">Clonafusionadora</h1>
+	<p class="fus-intro" data-es="Elige dos personajes, mézclalos y mira qué clon nace. Cada vez sale uno distinto." data-en="Pick two characters, mix them and see which clone is born. It's different every time.">Elige dos personajes, mézclalos y mira qué clon nace. Cada vez sale uno distinto.</p>
+
+	<div class="escena"><canvas id="lienzo" role="img"></canvas></div>
+	<div class="padres">
+		<button class="padre" type="button" data-lado="0"></button>
+		<button class="padre" type="button" data-lado="1"></button>
+	</div>
+	<div class="acciones">
+		<button class="boton fantasma" id="sorpresa" type="button" data-es="Sorpréndeme" data-en="Surprise me">Sorpréndeme</button>
+		<button class="boton oro" id="mezclar" type="button" disabled></button>
+	</div>
+	<p id="aviso" role="status" style="text-align:center;margin-top:14px;color:var(--suave)"></p>
+
+	<section class="resultado" id="resultado" hidden tabindex="-1" aria-live="polite">
+		<h2 id="r-nombre"></h2>
+		<p data-es="Esto ha heredado de cada uno. El calzado, la muñeca, el arma y la cabeza son sus 4 cartas." data-en="This is what it inherited from each one. Shoes, wrist, weapon and head are its 4 cards.">Esto ha heredado de cada uno. El calzado, la muñeca, el arma y la cabeza son sus 4 cartas.</p>
+		<ul class="herencia" id="herencia"></ul>
+		<h3 data-es="Sus estadísticas" data-en="Its stats">Sus estadísticas</h3>
+		<p data-es="Su ropa puede salir desde nueva de tienda hasta hecha polvo. Cuanto mejor sale, más puntos extra da." data-en="Its clothes can come out anywhere from brand new to worn out. The better they are, the more bonus points they give.">Su ropa puede salir desde nueva de tienda hasta hecha polvo. Cuanto mejor sale, más puntos extra da.</p>
+		<table class="tabla" id="tabla"></table>
+		<div class="acciones"><button class="boton fantasma" id="compartir" type="button"></button></div>
+		<div class="fin">
+			<p data-es="Este clon es una muestra y se queda aquí. En el juego consigues los tuyos, los mezclas y luchas con ellos en la Arena." data-en="This clone is a sample and stays here. In the game you get your own, mix them and fight with them in the Arena.">Este clon es una muestra y se queda aquí. En el juego consigues los tuyos, los mezclas y luchas con ellos en la Arena.</p>
+			<a class="boton oro" data-play target="_blank" rel="noopener" data-es="Jugar gratis en Android" data-en="Play free on Android">Jugar gratis en Android</a>
+		</div>
+	</section>
+</div></main>
+
+<dialog id="elegir" aria-labelledby="elegir-titulo">
+	<div class="elegir-cab">
+		<h2 id="elegir-titulo" data-es="Elige un personaje" data-en="Pick a character">Elige un personaje</h2>
+		<div class="sexo">
+			<button type="button" data-sexo="chico" data-es="Chicos" data-en="Boys">Chicos</button>
+			<button type="button" data-sexo="chica" data-es="Chicas" data-en="Girls">Chicas</button>
+		</div>
+		<button class="boton boton-sm fantasma" id="cerrar" type="button" aria-label="Cerrar / Close">✕</button>
+	</div>
+	<div class="elegir-lista" id="elegir-lista"></div>
+</dialog>
+
+<script src="clones.js"></script>
+<script>
+"use strict";
+// Clonafusionadora de muestra: dos personajes prestados y un clon con piezas al azar de los dos. Los dibuja clones.js.
+// El reparto es a medias y al azar: las reglas de herencia de verdad solo están en el juego.
+const PLAY = "https://play.google.com/store/apps/details?id=com.clonafusion.juego&referrer=utm_source%3Dweb%26utm_medium%3Dclonafusionadora%26utm_campaign%3Dclonafusionadora";
+const TIPOS = [["cabeza", "Cabeza", "Head"], ["franela", "Franela", "Shirt"], ["muneca", "Muñeca", "Wrist"], ["arma", "Arma", "Weapon"],
+	["cinturon", "Cinturón", "Belt"], ["pantalon", "Pantalón", "Pants"], ["calzado", "Calzado", "Shoes"]];
+const SE_VEN = ["cabeza", "franela", "muneca", "pantalon", "calzado"];  // (el arma y el cinturón no se dibujan aparte)
+// Estado de la ropa sin carta, como en el juego (genetica.gd ESTADOS y pve_menu.gd SELLO_ESTADO): se sortea al nacer.
+// [es, en, probabilidad, puntos extra, color]
+const ESTADOS = [["Nueva de tienda", "Brand new", 0.03, 3, "#ffc93c"], ["Casi nueva", "Like new", 0.24, 2, "#4fc3ff"], ["Usada", "Used", 0.33, 1, "#5fcf7a"],
+	["Gastada", "Worn", 0.24, 0, "#8a8478"], ["Hecha polvo", "Worn out", 0.16, 0, "#6b5240"]];
+const CLASES = ["protector", "cuidador", "deportista", "mente", "rudo", "artista"];
+const $ = (id) => document.getElementById(id);
+const T = (es, en) => idioma === "es" ? es : en;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const leer = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const azar = (l) => l[Math.floor(Math.random() * l.length)];
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let idioma = "es", sexo = "chico", lado = 0, personajes = [];
+const padres = [null, null];  // {id, sexo, m}
+let hijo = null;  // {genes, sexo, de: {tipo: 0 o 1}, ropa: {tipo: estado}, extra, m, padres}
+let fase = "elegir", inicio = 0, espera = 0;  // elegir -> fusion -> hecho
+let chispas = [];
+
+const nombreProf = (id) => T(Clones.datos().profesiones[id], (Clones.datos().en || { profesiones: {} }).profesiones[id] || Clones.datos().profesiones[id]);
+const nombrePieza = (id) => T(Clones.datos().piezas[id][0], (Clones.datos().en || { piezas: {} }).piezas[id] || Clones.datos().piezas[id][0]);
+const cara = (p) => `img/caras/${p.id}_${p.sexo}.webp?v=2`;
+const puros = (id) => Object.fromEntries(TIPOS.map(([t]) => [t, [`${id}.${t}`]]));
+const montar = (genes, s) => Clones.montar({ genes, sexo: s === "chica" ? "mujer" : "hombre" });
+
+function ponerIdioma(i) {
+	idioma = i;
+	document.documentElement.lang = i;
+	document.querySelectorAll("[data-es]").forEach((el) => { el.textContent = el.dataset[i]; });
+	$("idioma").textContent = i === "es" ? "EN" : "ES";
+	pintarTodo();
+}
+
+// ---------------------------------------------------------------- elegir a los dos
+
+function poner(k, id, s) {
+	padres[k] = { id, sexo: s, m: montar(puros(id), s) };
+	hijo = null;
+	fase = "elegir";
+	pintarTodo();
+}
+
+function abrirLista(k) {
+	if (fase === "fusion") return;
+	lado = k;
+	pintarLista();
+	$("elegir").showModal();
+	$("elegir").scrollTop = 0;
+}
+
+function pintarLista() {
+	const otro = padres[1 - lado];
+	document.querySelectorAll("#elegir .sexo button").forEach((b) => {
+		b.classList.toggle("activo", b.dataset.sexo === sexo);
+		b.setAttribute("aria-pressed", String(b.dataset.sexo === sexo));
+	});
+	const D = Clones.datos();
+	$("elegir-lista").innerHTML = CLASES.map((c) => `<h3 style="--color:var(--${c})">${esc(T(D.clases[c].nombre, (D.en || { clases: {} }).clases[c] || D.clases[c].nombre))}</h3><div class="elegir-caras" style="--color:var(--${c})">` +
+		personajes.filter((p) => p.clase === c).map((p) => `<button type="button" data-id="${p.id}"${otro && otro.id === p.id ? " disabled" : ""}><img src="${cara({ id: p.id, sexo })}" alt="" loading="lazy">${esc(nombreProf(p.id))}</button>`).join("") + "</div>").join("");
+}
+
+// ---------------------------------------------------------------- mezclar
+
+function sortear() {
+	// Al menos dos piezas a la vista de cada uno, para que se note la mezcla
+	let de;
+	do de = Object.fromEntries(TIPOS.map(([t]) => [t, Math.random() < 0.5 ? 0 : 1]));
+	while (![2, 3].includes(SE_VEN.filter((t) => de[t]).length));
+	const genes = Object.fromEntries(TIPOS.map(([t]) => [t, [`${padres[de[t]].id}.${t}`]]));
+	const s = azar(["chico", "chica"]);  // (como en el juego: no se hereda)
+	const ropa = {}, extra = [0, 0, 0, 0];
+	for (const t of ["franela", "pantalon", "cinturon"]) {
+		let x = Math.random();
+		ropa[t] = ESTADOS.find((e) => (x -= e[2]) < 0) || ESTADOS[ESTADOS.length - 1];
+		for (let i = 0; i < ropa[t][3]; i++) extra[Math.floor(Math.random() * 4)]++;
+	}
+	return { genes, sexo: s, de, ropa, extra, m: montar(genes, s), padres: padres.slice() };
+}
+
+function mezclar() {
+	if (!padres[0] || !padres[1] || fase === "fusion") return;
+	hijo = sortear();
+	fase = "fusion";
+	inicio = espera = 0;
+	$("aviso").textContent = "";
+	pintarTodo();
+}
+
+function nacer() {
+	fase = "hecho";
+	inicio = reloj;
+	chispas = quieto ? [] : Array.from({ length: 46 }, () => ({ a: Math.random() * 6.28, v: 0.25 + Math.random() * 0.6, r: 2 + Math.random() * 5, c: azar(["#ffc93c", "#8f63ff", "#5fc8ff", "#ffffff"]) }));
+	pintarTodo();
+}
+
+// ---------------------------------------------------------------- textos y botones
+
+const titulo = () => `${nombreProf(hijo.padres[0].id)} × ${nombreProf(hijo.padres[1].id)}`;
+const puedeCompartir = () => { try { return matchMedia("(pointer: coarse)").matches && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] }); } catch (e) { return false; } };
+
+function pintarTodo() {
+	if (!Clones.datos()) return;
+	const ocupado = fase === "fusion";
+	document.querySelectorAll(".padre").forEach((b) => {
+		const p = padres[+b.dataset.lado];
+		b.disabled = ocupado;
+		b.innerHTML = p ? `<img src="${cara(p)}" alt=""><span>${esc(nombreProf(p.id))}<small>${T("Cambiar", "Change")}</small></span>`
+			: `<span class="mas" aria-hidden="true">+</span><span>${T("Elige un personaje", "Pick a character")}</span>`;
+	});
+	$("sorpresa").disabled = ocupado;
+	$("mezclar").disabled = ocupado || !padres[0] || !padres[1];
+	$("mezclar").textContent = fase === "hecho" ? T("Otra vez", "Again") : T("Clonafusionar", "Clonefuse");
+	$("compartir").textContent = puedeCompartir() ? T("Compartir imagen", "Share image") : T("Guardar imagen", "Save image");
+	$("resultado").hidden = fase !== "hecho";
+	$("lienzo").setAttribute("aria-label", fase === "hecho" ? `${T("Tu clon", "Your clone")}: ${titulo()}` : T("El búnker con los personajes elegidos", "The bunker with the chosen characters"));
+	if (fase !== "hecho") return;
+	$("r-nombre").textContent = titulo();
+	$("herencia").innerHTML = TIPOS.map(([t, es, en]) => {
+		const p = hijo.padres[hijo.de[t]], id = hijo.genes[t][0];
+		return `<li style="--color:var(--${Clones.datos().piezas[id][1]})"><img src="${cara(p)}" alt=""><span><small>${T(es, en)} · ${T("de", "from")} ${esc(nombreProf(p.id))}</small><b>${esc(nombrePieza(id))}</b></span></li>`;
+	}).join("");
+	pintarTabla();
+}
+
+// Lo que da cada pieza, los puntos del estado de la ropa y el total (como la ficha del clon en el juego)
+function pintarTabla() {
+	const s = Clones.stats(hijo), max = Math.max(61, ...s.total);
+	const celdas = (v, suma, clase = "") => v.map((x) => `<td class="${x ? clase : "cero"}">${suma ? "+" : ""}${x}</td>`).join("");
+	$("tabla").innerHTML = `<tr><th></th>${Clones.STAT.map(([es, en, c]) => `<th scope="col" style="color:${c}" aria-label="${T(es, en)}"><span class="largo">${T(es, en)}</span><span class="corto">${T({ Velocidad: "Vel.", Habilidad: "Hab." }[es] || es, en)}</span></th>`).join("")}</tr>` +
+		s.filas.map(([t, , , v]) => {
+			if (t === "cartas") return `<tr><td>${T("Las 4 cartas", "The 4 cards")}</td>${celdas(v, true)}</tr>`;
+			const e = hijo.ropa[t], [, es, en] = TIPOS.find((x) => x[0] === t);
+			return `<tr><td><small>${T(es, en)}</small>${esc(nombrePieza(hijo.genes[t][0]))}<br><span class="sello${e[3] > 1 ? " brilla" : ""}" style="--s:${e[4]}">${T(e[0], e[1])} +${e[3]}</span></td>${celdas(v, t !== "franela")}</tr>`;
+		}).join("") +
+		`<tr><td>${T("Extra por el estado de la ropa", "Bonus from clothing condition")}</td>${celdas(s.extra, true, "oro-t")}</tr>` +
+		`<tr class="total"><td>Total</td>${s.total.map((x, i) => `<td style="color:${Clones.STAT[i][2]}">${x}<span class="barra-s"><i style="width:${100 * x / max}%;background:${Clones.STAT[i][2]}"></i></span></td>`).join("")}</tr>`;
+}
+
+// ---------------------------------------------------------------- la escena
+
+let reloj = 0, antes = performance.now();
+const CAMINA = 1.1, BRILLA = 0.6;
+
+function clon(ctx, m, x, y, alto, mira, andando) {
+	const e = alto / m.alto;
+	ctx.fillStyle = "rgba(0,0,0,0.32)";
+	ctx.beginPath(); ctx.ellipse(x, y, 150 * e, 30 * e, 0, 0, 6.29); ctx.fill();
+	Clones.pintar(ctx, m, x, y, e, mira, quieto ? 0 : reloj, andando);
+}
+
+function brillo(ctx, x, y, r, a) {
+	if (r <= 0 || a <= 0) return;
+	const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+	g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.4, `rgba(190,150,255,${a * 0.7})`); g.addColorStop(1, "rgba(143,99,255,0)");
+	ctx.fillStyle = g;
+	ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function cuadro(ahora) {
+	const dt = Math.min(0.05, (ahora - antes) / 1000);
+	antes = ahora; reloj += dt;
+	const c = $("lienzo"), w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+	if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+	const ctx = c.getContext("2d");
+	ctx.setTransform(1, 0, 0, 1, 0, 0);
+	ctx.clearRect(0, 0, c.width, c.height);
+	ctx.imageSmoothingQuality = "high";
+	ctx.__base = new DOMMatrix([dpr, 0, 0, dpr, 0, 0]);
+	ctx.setTransform(ctx.__base);
+	const y = h * 0.93, alto = Math.min(h * 0.72, w * 0.62), sitio = [w * 0.26, w * 0.74], medio = w / 2, pecho = y - alto * 0.45;
+	if (fase === "fusion") {
+		const cargado = Clones.listo(padres[0].m) && Clones.listo(padres[1].m) && Clones.listo(hijo.m);
+		if (cargado) inicio += dt;
+		else if ((espera += dt) > 12) {  // (sin conexión: no dejarla parada)
+			fase = "elegir"; hijo = null;
+			pintarTodo();
+			$("aviso").textContent = T("No se pudieron cargar los personajes. Comprueba tu conexión e inténtalo de nuevo.", "Couldn't load the characters. Check your connection and try again.");
+			return requestAnimationFrame(cuadro);
+		}
+		const k = quieto ? 1 : Math.min(1, inicio / CAMINA), s = k * k * (3 - 2 * k), b = Math.max(0, (inicio - CAMINA) / BRILLA);
+		[0, 1].forEach((i) => clon(ctx, padres[i].m, sitio[i] + (medio - sitio[i]) * s * 0.85, y, alto, i ? -1 : 1, cargado && k < 1));
+		brillo(ctx, medio, pecho, alto * (0.2 + 1.1 * b), Math.min(1, b * 1.2));
+		if (b >= 1 || (quieto && cargado)) nacer();
+	} else if (fase === "hecho") {
+		const t = reloj - inicio, k = quieto ? 1 : Math.min(1, t / 0.45), salto = 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+		clon(ctx, hijo.m, medio, y, alto * Math.max(0.05, salto) * 1.08, 1, false);
+		if (!quieto) brillo(ctx, medio, pecho, alto * 1.3, 1 - t / 0.7);
+		for (const q of chispas) {
+			const v = 1 - t / 1.3;
+			if (v <= 0) break;
+			const d = alto * q.v * (1 - v * v) * 1.6;
+			ctx.globalAlpha = v; ctx.fillStyle = q.c;
+			ctx.beginPath(); ctx.arc(medio + Math.cos(q.a) * d, pecho + Math.sin(q.a) * d, q.r, 0, 6.29); ctx.fill();
+		}
+		ctx.globalAlpha = 1;
+	} else [0, 1].forEach((i) => {
+		if (padres[i]) return clon(ctx, padres[i].m, sitio[i], y, alto, i ? -1 : 1, false);
+		ctx.fillStyle = "rgba(13,10,21,0.55)"; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+		ctx.beginPath(); ctx.ellipse(sitio[i], y - alto * 0.5, alto * 0.27, alto * 0.45, 0, 0, 6.29); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+		ctx.fillStyle = "#ffc93c"; ctx.font = `${alto * 0.36}px "Clonafusion Display", "Lilita One", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+		ctx.fillText("?", sitio[i], y - alto * 0.5);
+	});
+	requestAnimationFrame(cuadro);
+}
+
+// ---------------------------------------------------------------- la imagen para compartir
+
+const cargarImagen = (src) => new Promise((si, no) => { const i = new Image(); i.onload = () => si(i); i.onerror = no; i.src = src; });
+
+async function imagen() {
+	const W = 1080, H = 1350, c = document.createElement("canvas");
+	c.width = W; c.height = H;
+	const ctx = c.getContext("2d");
+	const [fondo, logo, ...caras] = await Promise.all([cargarImagen("img/clones/bunker.webp"), cargarImagen("prensa/logo.webp"), ...hijo.padres.map((p) => cargarImagen(cara(p)))]);
+	await document.fonts.load('64px "Clonafusion Display"').catch(() => {});
+	ctx.imageSmoothingQuality = "high";
+	const k = H / fondo.height;
+	ctx.drawImage(fondo, (W - fondo.width * k) / 2, 0, fondo.width * k, H);
+	const g = ctx.createLinearGradient(0, 0, 0, H);
+	g.addColorStop(0, "rgba(13,10,21,0.85)"); g.addColorStop(0.3, "rgba(13,10,21,0.25)"); g.addColorStop(0.7, "rgba(13,10,21,0.35)"); g.addColorStop(1, "rgba(13,10,21,0.96)");
+	ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+	ctx.drawImage(logo, (W - 620) / 2, 50, 620, 620 * logo.height / logo.width);
+	ctx.__base = new DOMMatrix();
+	brillo(ctx, W / 2, 640, 520, 0.35);
+	const y = 1060, e = 800 / hijo.m.alto;
+	ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(W / 2, y, 150 * e, 30 * e, 0, 0, 6.29); ctx.fill();
+	Clones.pintar(ctx, hijo.m, W / 2, y, e, 1, 0, false);
+	ctx.textAlign = "center"; ctx.textBaseline = "middle";
+	caras.forEach((i, n) => { const a = 150, b = a * i.height / i.width; ctx.drawImage(i, n ? W - 60 - a : 60, 1170 - b / 2, a, b); });
+	let t = 64;
+	do ctx.font = `${t}px "Clonafusion Display", "Lilita One", sans-serif`; while (ctx.measureText(titulo()).width > W - 460 && (t -= 2) > 26);
+	ctx.fillStyle = "#ffffff"; ctx.fillText(titulo(), W / 2, 1170);
+	ctx.font = '600 34px "Inter", sans-serif'; ctx.fillStyle = "#ffc93c";
+	ctx.fillText(T("Haz el tuyo en clonafusion.com", "Make yours at clonafusion.com"), W / 2, 1275);
+	return new Promise((si) => c.toBlob(si, "image/png"));
+}
+
+async function compartir() {
+	const b = $("compartir");
+	b.disabled = true;
+	try {
+		const blob = await imagen(), f = new File([blob], "clonafusion.png", { type: "image/png" });
+		if (puedeCompartir()) {
+			await navigator.share({ files: [f], text: `${T("Mi clon", "My clone")}: ${titulo()}. https://clonafusion.com/clonafusionadora` });
+		} else {
+			const a = document.createElement("a");
+			a.href = URL.createObjectURL(blob); a.download = "clonafusion.png"; a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+		}
+	} catch (e) {
+		if (e.name !== "AbortError") $("aviso").textContent = T("No se pudo crear la imagen. Inténtalo de nuevo.", "Couldn't create the image. Please try again.");
+	}
+	b.disabled = false;
+}
+
+// ---------------------------------------------------------------- arranque
+
+document.querySelectorAll("[data-play]").forEach((a) => { a.href = PLAY; });
+document.querySelectorAll(".padre").forEach((b) => b.addEventListener("click", () => { if (personajes.length) abrirLista(+b.dataset.lado); }));
+document.querySelectorAll("#elegir .sexo button").forEach((b) => b.addEventListener("click", () => { sexo = b.dataset.sexo; pintarLista(); }));
+$("elegir-lista").addEventListener("click", (e) => {
+	const b = e.target.closest("button[data-id]");
+	if (!b) return;
+	$("elegir").close();
+	poner(lado, b.dataset.id, sexo);
+});
+$("cerrar").addEventListener("click", () => $("elegir").close());
+$("elegir").addEventListener("click", (e) => { if (e.target === $("elegir")) $("elegir").close(); });
+$("lienzo").addEventListener("click", (e) => { if (personajes.length && fase === "elegir") abrirLista(e.offsetX < $("lienzo").clientWidth / 2 ? 0 : 1); });
+$("sorpresa").addEventListener("click", () => {
+	if (!personajes.length) return;
+	const a = azar(personajes), b = azar(personajes.filter((p) => p.id !== a.id));
+	poner(0, a.id, azar(["chico", "chica"]));
+	poner(1, b.id, azar(["chico", "chica"]));
+});
+$("mezclar").addEventListener("click", mezclar);
+$("compartir").addEventListener("click", compartir);
+$("idioma").addEventListener("click", () => { ponerIdioma(idioma === "es" ? "en" : "es"); guardar("idioma", idioma); });
+ponerIdioma(leer("idioma", (navigator.language || "es").startsWith("es") ? "es" : "en"));
+Promise.all([Clones.cargar(), fetch("personajes.json").then((r) => r.json())]).then(([, p]) => {
+	personajes = p;
+	pintarTodo();
+	requestAnimationFrame(cuadro);
+}).catch(() => { $("aviso").textContent = T("No se pudo cargar. Recarga la página.", "Couldn't load. Please refresh the page."); });
+</script>
+</body>
+</html>

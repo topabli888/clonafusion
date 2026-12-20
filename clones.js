@@ -15,13 +15,21 @@ const Clones = (() => {
 	const imgs = {};
 	const rad = (g) => g * Math.PI / 180;
 	const hojas = {};
+	// (si la descarga se corta, se reintenta cada 1,5 s hasta 4 veces)
+	function hoja(carpeta) {
+		const h = new Image(), src = R + carpeta + ".webp";
+		let n = 0;
+		h.addEventListener("error", () => { if (++n <= 4) setTimeout(() => { h.src = src + "?r=" + n; }, 1500); });
+		h.src = src;
+		return h;
+	}
 	// Una pieza («carpeta/pieza»), recortada de la hoja de su carpeta (img/clones/<carpeta>.webp): un canvas con «listo»
 	function imagen(ruta) {
 		if (imgs[ruta]) return imgs[ruta];
 		const [carpeta, n] = ruta.split("/"), a = D.carpetas[carpeta].atlas[n];
 		const c = imgs[ruta] = document.createElement("canvas");
 		c.width = a[2]; c.height = a[3]; c.listo = false;
-		const h = hojas[carpeta] || (hojas[carpeta] = Object.assign(new Image(), { src: R + carpeta + ".webp" }));
+		const h = hojas[carpeta] || (hojas[carpeta] = hoja(carpeta));
 		const hacer = () => { c.getContext("2d").drawImage(h, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); c.listo = true; };
 		if (h.complete && h.naturalWidth) hacer(); else h.addEventListener("load", hacer);
 		return c;
@@ -140,10 +148,10 @@ const Clones = (() => {
 		return p;
 	}
 
-	// Pinta el clon con los pies en (x, y), a escala e (mirando a la derecha si mira = 1; los dibujos miran a la izquierda)
+	// Pinta el clon con los pies en (x, y), a escala e (mirando a la derecha si mira = 1, como los dibujos)
 	function pintar(ctx, m, x, y, e, mira, t, andando) {
 		const p = postura(m, t, andando);
-		const raiz = new DOMMatrix().translate(x, y).scale(-e * mira, e).translate(p.todo[0], p.todo[1]).rotate(p.todo[2] * 180 / Math.PI);
+		const raiz = new DOMMatrix().translate(x, y).scale(e * mira, e).translate(p.todo[0], p.todo[1]).rotate(p.todo[2] * 180 / Math.PI);
 		const mundo = {};
 		const de = (n) => mundo[n] || (mundo[n] = (PADRE[n] ? de(PADRE[n]) : raiz).translate(p[n][0], p[n][1]).rotate(p[n][2] * 180 / Math.PI));
 		const k = 1 / D.escala;
@@ -163,12 +171,15 @@ const Clones = (() => {
 	const pieza = (c, t) => D.piezas[((c.genes || {})[t] || [""])[0]] || ["?", "protector"];
 	const clase = (c) => pieza(c, "franela")[1];
 
-	// Estadísticas (pve_menu.gd _tabla_stats): la franela da la base de su clase; pantalón y cinturón, lo que suma la suya
+	// Estadísticas (pve_menu.gd _tabla_stats y genetica.gd calcular_stats): la franela da la base de su clase y las demás
+	// piezas, lo que suma la suya (las 4 cartas, juntas en la fila «cartas»)
 	function stats(c) {
 		const filas = ["franela", "pantalon", "cinturon"].map((t) => {
 			const [nom, cl] = pieza(c, t);
 			return [t, nom, cl, (D.clases[cl] || {})[t === "franela" ? "base" : "suma"] || [0, 0, 0, 0]];
 		});
+		const cartas = ["calzado", "muneca", "arma", "cabeza"].map((t) => (D.clases[pieza(c, t)[1]] || {}).suma || [0, 0, 0, 0]);
+		filas.push(["cartas", T("Las 4 cartas", "The 4 cards"), "", [0, 1, 2, 3].map((i) => cartas.reduce((s, f) => s + f[i], 0))]);
 		const extra = c.extra || [0, 0, 0, 0];
 		const total = [0, 1, 2, 3].map((i) => filas.reduce((s, f) => s + f[3][i], 0) + (extra[i] || 0));
 		return { filas, extra, total };
@@ -237,8 +248,8 @@ const Clones = (() => {
 		const max = Math.max(61, ...s.total);
 		const cartas = [["arma", T("Arma", "Weapon")], ["calzado", T("Calzado", "Shoes")], ["muneca", T("Muñeca", "Wrist")], ["cabeza", T("Cabeza", "Head")]]
 			.map(([t, n]) => { const [nom, k] = pieza(c, t); return `<li><i style="background:${COLOR[k]}"></i><small>${esc(n)}</small>${esc(nom)}</li>`; }).join("");
-		const nomb = { franela: T("Franela", "Shirt"), pantalon: T("Pantalón", "Pants"), cinturon: T("Cinturón", "Belt") };
-		const filas = s.filas.map(([t, nom, k, v]) => `<tr><td><small>${esc(nomb[t])}</small><span style="color:${COLOR[k]}">${esc(nom)}</span></td>${v.map((x) => `<td>${t === "franela" ? x : "+" + x}</td>`).join("")}</tr>`).join("")
+		const nomb = { franela: T("Franela", "Shirt"), pantalon: T("Pantalón", "Pants"), cinturon: T("Cinturón", "Belt"), cartas: T("Cartas", "Cards") };
+		const filas = s.filas.map(([t, nom, k, v]) => `<tr><td><small>${esc(nomb[t])}</small><span style="color:${COLOR[k] || "#fff"}">${esc(nom)}</span></td>${v.map((x) => `<td>${t === "franela" ? x : "+" + x}</td>`).join("")}</tr>`).join("")
 			+ (s.extra.some((x) => x) ? `<tr><td><small>${esc(T("Extra", "Extra"))}</small></td>${s.extra.map((x) => `<td class="oro">+${x}</td>`).join("")}</tr>` : "");
 		const barras = STAT.map(([es, en, color], i) => `<div class="fstat"><span>${esc(T(es, en))}</span><div><b style="width:${100 * s.total[i] / max}%;background:${color}"></b></div><em>${s.total[i]}</em></div>`).join("");
 		caja.innerHTML = `<div class="ficha-cuerpo"><canvas class="ficha-clon"></canvas><div class="ficha-datos">
@@ -266,6 +277,8 @@ const Clones = (() => {
 	return {
 		cargar: () => D ? Promise.resolve() : fetch(R + "datos.json").then((r) => r.json()).then((d) => { D = d; }),
 		idioma: (f) => { T = f; },
-		bunker, ficha, nombre,
+		bunker, ficha, nombre, montar, pintar, pieza, stats, STAT, COLOR,
+		listo: (m) => m.dibujos.every((d) => d.img.listo),
+		datos: () => D,
 	};
 })();
